@@ -1,148 +1,208 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
+<!-- ... existing code ... -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shi Kokeb General Trading — Arbaminch Branch | POS</title>
+  <title>Shi Kokeb General Trading — Arbaminch Branch | Stock & POS</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            brand: {
-              50: '#fff7ed',
-              100: '#ffedd5',
-              500: '#f97316',
-              600: '#ea580c',
-              700: '#c2410c',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    /* Custom subtle scrollbars for counter screens */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
-    @media print {
-      body * { visibility: hidden; }
-      #receipt-printable, #receipt-printable * { visibility: visible; }
-      #receipt-printable { position: fixed; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; }
-    }
-  </style>
-</head>
+<!-- ... existing code ... -->
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-orange-500 selection:text-white transition-colors duration-150">
 
-  <!-- Mobile Slide-Out Navigation Drawer Backdrop -->
-  <div id="mobile-drawer-backdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs lg:hidden"></div>
-
-  <!-- Mobile Slide-Out Navigation Drawer (< 1024px) -->
-  <aside id="mobile-drawer" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] -translate-x-full transition-transform duration-200 ease-out bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between lg:hidden">
-    <div class="p-4 space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-            </svg>
-          </div>
-          <div class="truncate">
-            <p class="font-extrabold text-sm truncate">Shi Kokeb General Trading</p>
-            <p class="text-[11px] text-orange-600 dark:text-orange-400 font-semibold">Arbaminch Branch</p>
-          </div>
+  <!-- ===================================================================== -->
+  <!-- AUTHENTICATION GATEWAY (LOGIN / FIRST-TIME SETUP / FORGOT PASSWORD)   -->
+  <!-- ===================================================================== -->
+  <div id="auth-gateway" class="min-h-screen flex flex-col justify-between bg-slate-100 dark:bg-slate-950 p-4 sm:p-6">
+    <!-- Top Bar on Auth Screen -->
+    <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
         </div>
-        <button onclick="toggleMobileDrawer(false)" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <div>
+          <p class="font-extrabold text-sm tracking-tight">Shi Kokeb General Trading</p>
+          <p class="text-[11px] font-semibold text-orange-600 dark:text-orange-400">Arbaminch Branch</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="auth-mode-pill" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Local Sandbox Mode</span>
+        <button onclick="openSupabaseConfigModal()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-orange-500 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+          Supabase Config
+        </button>
+        <button onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Centered Auth Card -->
+    <div class="max-w-md w-full mx-auto my-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
+      <div class="px-6 pt-6 pb-4 bg-slate-900 text-white dark:bg-slate-800/90">
+        <span class="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-orange-600 text-white">POS & Inventory System</span>
+        <h1 class="text-xl font-extrabold mt-2">Shi Kokeb General Trading</h1>
+        <p class="text-xs text-slate-300 mt-0.5">Arbaminch Branch • Secha / Sikela Main Road</p>
+      </div>
+
+      <!-- Auth View Switch Tabs (Sign In vs First-Time Password Setup) -->
+      <div id="auth-tabs-bar" class="grid grid-cols-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
+        <button type="button" id="auth-tab-login" onclick="setAuthView('login')" class="py-3 text-xs font-bold border-b-2 border-orange-600 text-orange-600 dark:text-orange-400">Staff Sign In</button>
+        <button type="button" id="auth-tab-firsttime" onclick="setAuthView('firsttime')" class="py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">First-Time Setup</button>
+      </div>
+
+      <!-- VIEW 1: SIGN IN -->
+      <form id="auth-view-login" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Work Email *</label>
+          <input id="login-email" type="email" required placeholder="e.g., dawit@shikokeb.et" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Password *</label>
+            <button type="button" onclick="setAuthView('forgot')" class="text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline">Forgot Password?</button>
+          </div>
+          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+
+        <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-sm transition">
+          Sign In to Arbaminch POS
+        </button>
+
+        <!-- Sandbox One-Click Demo Logins (Shown when Supabase is not configured) -->
+        <div id="sandbox-quick-logins" class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-center">Quick Demo Sign-In (Sandbox Mode)</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="quickDemoLogin('admin@shikokeb.et', 'Admin@123')" class="py-2 px-2 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-500/15 text-purple-800 dark:text-purple-300 text-[11px] font-bold transition">Admin</button>
+            <button type="button" onclick="quickDemoLogin('manager@shikokeb.et', 'Manager@123')" class="py-2 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300 text-[11px] font-bold transition">Shop Manager</button>
+            <button type="button" onclick="quickDemoLogin('dawit@shikokeb.et', 'Cashier@123')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold transition">Cashier</button>
+          </div>
+          <button type="button" onclick="quickDemoLogin('newstaff@shikokeb.et', 'Temp@1234')" class="w-full py-1.5 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] font-semibold transition">
+            Test First-Time Staff Login (newstaff@shikokeb.et)
+          </button>
+        </div>
+      </form>
+
+      <!-- VIEW 2: FIRST-TIME PASSWORD SETUP -->
+      <form id="auth-view-firsttime" onsubmit="handleFirstTimeSetupSubmit(event)" class="hidden p-6 space-y-4">
+        <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-800 text-xs text-blue-800 dark:text-blue-200">
+          Invited by Admin? Enter your work email and temporary password (or leave temporary password blank if you opened an email invite link) to create your permanent password.
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Work Email *</label>
+          <input id="ft-email" type="email" required placeholder="e.g., newstaff@shikokeb.et" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+
+        <div id="ft-temp-pass-wrapper">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Temporary Password (from Admin)</label>
+          <input id="ft-temp-password" type="password" placeholder="Leave blank if using email invite link" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Create New Password (Min 8 chars) *</label>
+          <input id="ft-new-password" type="password" minlength="8" required placeholder="Enter strong password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Confirm New Password *</label>
+          <input id="ft-confirm-password" type="password" minlength="8" required placeholder="Re-enter new password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+          Set Password & Enter Workspace
+        </button>
+      </form>
+
+      <!-- VIEW 3: FORGOT PASSWORD -->
+      <form id="auth-view-forgot" onsubmit="handleForgotPasswordSubmit(event)" class="hidden p-6 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">Reset Your Password</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter your registered staff email. We will send a password recovery link (or let you set a new password directly in Sandbox Mode).</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Registered Email *</label>
+          <input id="forgot-email" type="email" required placeholder="e.g., dawit@shikokeb.et" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+
+        <div id="forgot-feedback" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200"></div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-sm transition">
+          Send Recovery Link
+        </button>
+
+        <button type="button" onclick="setAuthView('login')" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+          ← Back to Staff Sign In
+        </button>
+      </form>
+
+      <!-- VIEW 4: PASSWORD RECOVERY / MANDATORY RESET (AFTER CLICKING EMAIL LINK OR TEMP LOGIN) -->
+      <form id="auth-view-recovery" onsubmit="handleRecoveryUpdateSubmit(event)" class="hidden p-6 space-y-4">
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
+          <strong id="recovery-banner-title">Create Your New Password</strong>
+          <p id="recovery-banner-desc" class="mt-0.5">Please set a new personal password before accessing the Arbaminch POS system.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">New Password (Min 8 chars) *</label>
+          <input id="rec-new-password" type="password" minlength="8" required placeholder="Enter new password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Confirm New Password *</label>
+          <input id="rec-confirm-password" type="password" minlength="8" required placeholder="Confirm new password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-sm transition">
+          Save New Password & Continue
+        </button>
+      </form>
+    </div>
+
+    <p class="text-center text-[11px] text-slate-400">
+      Shi Kokeb General Trading • TIN: 0048291735 • Tel: +251 46 881 2490
+    </p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION SHELL (VISIBLE ONLY WHEN AUTHENTICATED)              -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden">
+
+  <!-- Mobile Slide-Out Navigation Drawer Backdrop -->
+<!-- ... existing code ... -->
+      <!-- Mobile Active User Info & Logout -->
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p id="mobile-active-user-name" class="text-xs font-bold truncate">Dawit Tadesse</p>
+            <p id="mobile-active-user-meta" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">CSH-01</p>
+          </div>
+          <span id="mobile-active-role-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0">Cashier</span>
+        </div>
+        <button onclick="toggleMobileDrawer(false); logoutUser();" class="w-full py-1.5 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-bold transition">
+          Sign Out
+        </button>
       </div>
 
       <nav class="space-y-1.5" aria-label="Mobile Navigation">
-        <button data-tab="dashboard" onclick="switchTab('dashboard'); toggleMobileDrawer(false);" class="mobile-nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
-          <span class="flex items-center gap-2.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-            Dashboard
-          </span>
-          <span id="mobile-badge-low-stock" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">0</span>
-        </button>
+<!-- ... existing code ... -->
+        <!-- Global Controls: Active User Pill, Supabase Config, Theme, Logout -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Desktop Active User & Role Pill -->
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+            <span id="header-role-badge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase">Cashier</span>
+            <span id="header-user-name" class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate max-w-[140px]">Dawit Tadesse</span>
+          </div>
 
-        <button data-tab="pos" onclick="switchTab('pos'); toggleMobileDrawer(false);" class="mobile-nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
-          <span class="flex items-center gap-2.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-            Counter POS
-          </span>
-          <span id="mobile-badge-cart-count" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-orange-600 text-white">0</span>
-        </button>
-
-        <button data-tab="inventory" onclick="switchTab('inventory'); toggleMobileDrawer(false);" class="mobile-nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-          Inventory & Catalog
-        </button>
-
-        <button data-tab="stockin" onclick="switchTab('stockin'); toggleMobileDrawer(false);" class="mobile-nav-tab w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          Stock In (Restock)
-        </button>
-
-        <button data-tab="sales" onclick="switchTab('sales'); toggleMobileDrawer(false);" class="mobile-nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
-          <span class="flex items-center gap-2.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
-            Sales & Credit
-          </span>
-          <span id="mobile-badge-unpaid-count" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">0</span>
-        </button>
-      </nav>
-    </div>
-
-    <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-      <div class="text-xs text-slate-500 dark:text-slate-400">
-        <p class="font-semibold text-slate-700 dark:text-slate-200">Cashier: Enatnesh Girma</p>
-        <p class="font-mono text-[11px]">TIN: 0003415490</p>
-      </div>
-      <button onclick="toggleMobileDrawer(false); openResetConfirm();" class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-        Reset Demo Data
-      </button>
-    </div>
-  </aside>
-
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <div class="flex items-center justify-between h-16 gap-3">
-        <!-- Hamburger + Brand Identity -->
-        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <button onclick="toggleMobileDrawer(true)" aria-label="Open menu" class="lg:hidden p-2 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-            </svg>
+          <!-- Supabase Config Button (Admin Only) -->
+          <button data-roles="admin" onclick="openSupabaseConfigModal()" title="Configure Supabase Connection & SQL" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <span id="header-db-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="header-db-label">Sandbox DB</span>
           </button>
-
-          <div class="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-sm shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-            </svg>
-          </div>
-          <div class="truncate">
-            <div class="flex items-center gap-2">
-              <span class="font-extrabold tracking-tight text-sm sm:text-lg truncate">Shi Kokeb General Trading</span>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300">Arbaminch Branch</span>
-            </div>
-            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Arbaminch Branch • TIN: 0003415490 • Cashier: Enatnesh Girma</p>
-          </div>
-        </div>
-
-        <!-- Global Controls: Theme, Reset -->
-        <div class="flex items-center gap-2">
-          <span class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ETB • VAT 15%</span>
 
           <!-- Theme Toggle -->
           <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
@@ -154,690 +214,985 @@
             </svg>
           </button>
 
-          <!-- Reset Demo Data -->
-          <button onclick="openResetConfirm()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            Reset Demo Data
+          <!-- Reset Demo Data (Admin Only) -->
+          <button id="header-reset-btn" data-roles="admin" onclick="openResetConfirm()" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+            Reset Demo
+          </button>
+
+          <!-- Sign Out Button -->
+          <button onclick="logoutUser()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <span class="hidden sm:inline">Sign Out</span>
           </button>
         </div>
       </div>
-
-      <!-- Desktop Primary Navigation Tabs (>= 1024px) -->
-      <nav class="hidden lg:flex items-center gap-1.5 pb-2.5 pt-1" aria-label="Main Navigation">
-        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-          Dashboard
-          <span id="badge-low-stock" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">0</span>
-        </button>
-
-        <button data-tab="pos" onclick="switchTab('pos')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-          Counter POS
-          <span id="badge-cart-count" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-orange-600 text-white">0</span>
-        </button>
-
-        <button data-tab="inventory" onclick="switchTab('inventory')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-          Inventory & Catalog
-        </button>
-
-        <button data-tab="stockin" onclick="switchTab('stockin')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          Stock In (Restock)
-        </button>
-
-        <button data-tab="sales" onclick="switchTab('sales')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
-          Sales & Credit
-          <span id="badge-unpaid-count" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">0</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- Toast Notification Banner -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-  <!-- Main Workspace Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24 lg:pb-8">
-
-    <!-- =================================================================== -->
-    <!-- SCREEN 1: DASHBOARD                                                 -->
-    <!-- =================================================================== -->
-    <section id="screen-dashboard" class="space-y-6">
-      <!-- Quick Actions Bar -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <button onclick="switchTab('pos')" class="group flex items-center justify-between p-4 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition text-left">
-          <div>
-            <p class="text-xs font-medium text-orange-100 uppercase tracking-wider">Fast Checkout</p>
-            <p class="text-base font-bold mt-0.5">New Counter Sale</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center group-hover:scale-105 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17"/></svg>
-          </div>
-        </button>
-
-        <button onclick="switchTab('stockin')" class="group flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-900 hover:border-orange-500/50 border border-slate-200 dark:border-slate-800 shadow-sm transition text-left">
-          <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Supplier Delivery</p>
-            <p class="text-base font-bold mt-0.5">Record Stock In</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          </div>
-        </button>
-
-        <button onclick="openAddMaterialModal()" class="group flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-900 hover:border-orange-500/50 border border-slate-200 dark:border-slate-800 shadow-sm transition text-left">
-          <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Catalog Setup</p>
-            <p class="text-base font-bold mt-0.5">Add New Material</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-          </div>
-        </button>
-      </div>
-
-      <!-- KPI Summary Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Today's Sales</span>
-            <span class="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </span>
-          </div>
-          <p id="kpi-today-sales" class="text-2xl font-extrabold mt-3 tracking-tight">0.00</p>
-          <p id="kpi-today-count" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 receipts recorded today</p>
+<!-- ... existing code ... -->
+    <section id="screen-users" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold">Branch Staff & Role Access</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage Cashiers, Shop Managers, and Admins. New users created with a temporary password will be prompted to set their own password on first sign-in.</p>
         </div>
-
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stock Valuation (Cost)</span>
-            <span class="p-2 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-            </span>
-          </div>
-          <p id="kpi-stock-cost" class="text-2xl font-extrabold mt-3 tracking-tight">0.00</p>
-          <p id="kpi-stock-retail" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Retail est: 0.00</p>
-        </div>
-
-        <div onclick="jumpToLowStockInventory()" class="cursor-pointer group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 hover:border-rose-400 shadow-sm transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">Low / Out of Stock</span>
-            <span class="p-2 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-            </span>
-          </div>
-          <p id="kpi-low-stock" class="text-2xl font-extrabold mt-3 text-rose-600 dark:text-rose-400">0 Items</p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 group-hover:underline">Click to inspect reorder list →</p>
-        </div>
-
-        <div onclick="switchTab('sales', 'unpaid')" class="cursor-pointer group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 shadow-sm transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Contractor Credit Due</span>
-            <span class="p-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-            </span>
-          </div>
-          <p id="kpi-credit-due" class="text-2xl font-extrabold mt-3 tracking-tight">0.00</p>
-          <p id="kpi-credit-count" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 open balances</p>
-        </div>
-      </div>
-
-      <!-- Two-Column Dashboard Body: Low-Stock Alert Queue + Recent Activity -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Low-Stock Alert Queue (7 cols) -->
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
-          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <div>
-              <h2 class="font-bold text-base flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-                Low-Stock Reorder Queue
-              </h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Materials at or below reorder threshold (sorted by urgency)</p>
-            </div>
-            <button onclick="switchTab('stockin')" class="text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline">Batch Restock →</button>
-          </div>
-          <div id="dashboard-low-stock-list" class="divide-y divide-slate-100 dark:divide-slate-800/80"></div>
-        </div>
-
-        <!-- Recent Stock Movements & Sales Feed (5 cols) -->
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
-          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <div>
-              <h2 class="font-bold text-base">Recent Yard Activity</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Live ledger of sales, restocks & adjustments</p>
-            </div>
-          </div>
-          <div id="dashboard-activity-feed" class="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[420px] overflow-y-auto"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- SCREEN 2: COUNTER POS (FAST CHECKOUT)                               -->
-    <!-- =================================================================== -->
-    <section id="screen-pos" class="hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left Panel: Material Search & Quick-Add Grid (7 cols) -->
-        <div class="lg:col-span-7 space-y-4">
-          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-            <!-- Instant Search Input -->
-            <div class="relative">
-              <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <input id="pos-search" type="text" oninput="renderPOSMaterials()" placeholder="Search material name, SKU, or spec (e.g., 42.5N, 12mm, 28G, cement)..." class="w-full pl-11 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
-              <button onclick="document.getElementById('pos-search').value=''; renderPOSMaterials();" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-1.5 py-0.5 rounded">Clear</button>
-            </div>
-
-            <!-- Category Filter Pills -->
-            <div id="pos-category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
-          </div>
-
-          <!-- Material Cards Grid -->
-          <div id="pos-materials-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </div>
-
-        <!-- Right Panel: Active Counter Cart & Checkout (5 cols) -->
-        <div id="pos-cart-panel" class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden lg:sticky lg:top-24">
-          <div class="px-5 py-4 bg-slate-900 text-white dark:bg-slate-800/90 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-              <h2 class="font-bold text-base">Current Order</h2>
-            </div>
-            <button onclick="clearCart()" class="text-xs text-slate-300 hover:text-white underline">Clear Cart</button>
-          </div>
-
-          <!-- Cart Items List -->
-          <div id="pos-cart-items" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[340px] overflow-y-auto p-4"></div>
-
-          <!-- Checkout Footer & Payment Details -->
-          <div class="p-5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 space-y-4">
-            <!-- Customer Inputs (Name & TIN) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Customer / Contractor</label>
-                <input id="pos-customer-name" type="text" placeholder="Walk-in Customer" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Customer TIN (Optional)</label>
-                <input id="pos-customer-tin" type="text" inputmode="numeric" maxlength="10" placeholder="e.g., 0012345678" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500" />
-              </div>
-            </div>
-
-            <!-- Payment Status Toggle -->
-            <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Payment Mode</label>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="setPaymentStatus('paid')" id="pay-status-paid" class="py-2 px-3 rounded-xl text-xs font-bold border transition">Paid in Full</button>
-                <button type="button" onclick="setPaymentStatus('partial')" id="pay-status-partial" class="py-2 px-3 rounded-xl text-xs font-bold border transition">Partial Deposit</button>
-                <button type="button" onclick="setPaymentStatus('unpaid')" id="pay-status-unpaid" class="py-2 px-3 rounded-xl text-xs font-bold border transition">Credit / Unpaid</button>
-              </div>
-            </div>
-
-            <!-- Partial Amount Input (Visible only when Partial is selected) -->
-            <div id="pos-partial-box" class="hidden">
-              <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">Amount Paid Now (ETB)</label>
-              <input id="pos-amount-paid" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-sm font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-
-            <!-- ERCA Fiscal Receipt Eligibility Notice -->
-            <div id="pos-receipt-notice" class="hidden p-2.5 rounded-xl text-xs border"></div>
-
-            <!-- Totals & 15% VAT Breakdown Summary -->
-            <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1">
-              <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span>Taxable Subtotal (Before 15% VAT)</span>
-                <span id="pos-subtotal-ex-vat" class="font-mono">ETB 0.00</span>
-              </div>
-              <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span>VAT (15% on Receipt Items)</span>
-                <span id="pos-vat-amount" class="font-mono">ETB 0.00</span>
-              </div>
-              <div class="flex items-baseline justify-between pt-1">
-                <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Grand Total</span>
-                <span id="pos-grand-total" class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">ETB 0.00</span>
-              </div>
-            </div>
-
-            <button onclick="completeSale()" class="w-full py-3.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-orange-600/20 transition flex items-center justify-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              <span id="pos-submit-label">Complete Sale</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sticky Mobile Bottom Cart Summary Bar (< 1024px) -->
-      <div id="mobile-pos-bar" class="fixed bottom-0 inset-x-0 z-30 lg:hidden hidden bg-slate-900 text-white border-t border-slate-800 px-4 py-3 shadow-2xl">
-        <div class="flex items-center justify-between gap-3 max-w-xl mx-auto">
-          <div>
-            <p class="text-[11px] text-slate-400"><span id="mobile-bar-count">0</span> item(s) in order</p>
-            <p id="mobile-bar-total" class="font-extrabold text-base text-orange-400">ETB 0.00</p>
-          </div>
-          <button onclick="scrollToMobileCart()" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm">
-            Review & Checkout ↓
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- SCREEN 3: INVENTORY & CATALOG                                       -->
-    <!-- =================================================================== -->
-    <section id="screen-inventory" class="hidden space-y-5">
-      <!-- Top Controls & Filters -->
-      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
-          <div class="relative flex-1 max-w-md">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input id="inv-search" type="text" oninput="renderInventoryTable()" placeholder="Filter by SKU, material, or spec..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
-          </div>
-
-          <select id="inv-category-filter" onchange="renderInventoryTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
-            <option value="All">All Categories</option>
-          </select>
-
-          <select id="inv-status-filter" onchange="renderInventoryTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
-            <option value="all">All Stock Status</option>
-            <option value="low">Low & Out of Stock</option>
-            <option value="out">Out of Stock Only</option>
-            <option value="healthy">Healthy Stock</option>
-          </select>
-        </div>
-
-        <button onclick="openAddMaterialModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold shadow-sm transition shrink-0">
+        <button onclick="openAddUserModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold shadow-sm transition shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          Add Material
+          Add New User
         </button>
       </div>
 
-      <!-- Materials Table -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <th class="py-3.5 px-4">SKU & Material</th>
-                <th class="py-3.5 px-4">Category</th>
-                <th class="py-3.5 px-4">Receipt Status</th>
-                <th class="py-3.5 px-4 text-right">Cost Price</th>
-                <th class="py-3.5 px-4 text-right">Selling Price</th>
-                <th class="py-3.5 px-4 text-right">On Hand</th>
-                <th class="py-3.5 px-4 text-center">Stock</th>
+                <th class="py-3.5 px-4">Staff ID & Name</th>
+                <th class="py-3.5 px-4">Email & Phone</th>
+                <th class="py-3.5 px-4">Role</th>
+                <th class="py-3.5 px-4">Password / Status</th>
                 <th class="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody id="inventory-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+            <tbody id="users-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- SCREEN 4: STOCK IN (SUPPLIER RESTOCK)                               -->
-    <!-- =================================================================== -->
-    <section id="screen-stockin" class="hidden max-w-4xl mx-auto space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-bold">Record Supplier Delivery (Stock In)</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Log incoming materials from a supplier invoice to increment stock & update latest unit cost.</p>
-          </div>
-          <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Atomic Ledger Update</span>
-        </div>
-
-        <div class="p-6 space-y-5">
-          <!-- Delivery Metadata -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Supplier Invoice / Waybill # *</label>
-              <input id="stockin-ref" type="text" placeholder="e.g., INV-2026-884" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Supplier Name</label>
-              <input id="stockin-supplier" type="text" placeholder="e.g., Dangote Cement Factory / Abyssinia Steel" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
-            </div>
-          </div>
-
-          <!-- Batch Line Items -->
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Delivered Materials</label>
-              <button type="button" onclick="addStockInRow()" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 dark:text-orange-400 hover:underline">
-                + Add Another Line
-              </button>
-            </div>
-
-            <div id="stockin-rows-container" class="space-y-3"></div>
-          </div>
-
-          <!-- Batch Footer -->
-          <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span class="text-xs text-slate-500 dark:text-slate-400">Total Restock Value:</span>
-              <p id="stockin-total-cost" class="text-xl font-extrabold">ETB 0.00</p>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <button type="button" onclick="resetStockInForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition">Clear</button>
-              <button type="button" onclick="submitStockIn()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">Save Stock In</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- SCREEN 5: SALES & CONTRACTOR CREDIT LEDGER                          -->
-    <!-- =================================================================== -->
-    <section id="screen-sales" class="hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-1.5">
-          <button onclick="setSalesFilter('all')" id="sales-filter-all" class="sales-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">All Receipts</button>
-          <button onclick="setSalesFilter('paid')" id="sales-filter-paid" class="sales-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">Paid</button>
-          <button onclick="setSalesFilter('partial')" id="sales-filter-partial" class="sales-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">Partial</button>
-          <button onclick="setSalesFilter('unpaid')" id="sales-filter-unpaid" class="sales-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition">Unpaid / Credit</button>
-        </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Click "Settle Balance" on partial or unpaid contractor invoices to record follow-up payments.</p>
-      </div>
-
-      <div id="sales-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
   </main>
+  </div> <!-- End #app-shell -->
+
+  <!-- Toast Notification Banner (Always Visible Above Auth & App Shell) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- ===================================================================== -->
   <!-- MODAL 1: ADD / EDIT MATERIAL                                          -->
+<!-- ... existing code ... -->
   <!-- ===================================================================== -->
-  <div id="modal-add-material" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+  <!-- MODAL 2: STOCK ADJUSTMENT (DAMAGE / COUNT CORRECTION)                 -->
+  <!-- ===================================================================== -->
+  <div id="modal-adjust-stock" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full shadow-2xl overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 id="modal-material-title" class="font-bold text-base">Add New Construction Material</h3>
-        <button onclick="closeModal('modal-add-material')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+        <h3 class="font-bold text-base">Stock Adjustment</h3>
+        <button onclick="closeModal('modal-adjust-stock')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
       </div>
-      <form id="form-add-material" onsubmit="handleSaveMaterial(event)" class="p-6 space-y-4">
-        <input type="hidden" id="edit-mat-id" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">SKU / Code *</label>
-            <input id="new-mat-sku" required placeholder="e.g., CEM-003" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono uppercase" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Category *</label>
-            <select id="new-mat-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-              <option>Cement</option>
-              <option>Steel & Rebar</option>
-              <option>Roofing</option>
-              <option>Paint</option>
-              <option>Plumbing</option>
-              <option>Electrical</option>
-              <option>Timber & Boards</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Material Name *</label>
-            <input id="new-mat-name" required placeholder="e.g., Habesha OPC Cement" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Spec / Grade</label>
-            <input id="new-mat-spec" placeholder="e.g., 42.5N / 50kg" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-        </div>
-
-        <!-- Purchased with Receipt Dropdown -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Purchased with Receipt? *</label>
-          <select id="new-mat-receipt-eligible" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
-            <option value="true">Yes - With Receipt (VAT/ERCA Eligible)</option>
-            <option value="false">No - Without Receipt (Non-Receipt Sale)</option>
-          </select>
-          <p class="text-[11px] text-slate-400 mt-1">Controls whether selling this material generates an ERCA fiscal receipt.</p>
-        </div>
-
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Unit *</label>
-            <select id="new-mat-unit" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-              <option value="bag">bag</option>
-              <option value="pcs">pcs</option>
-              <option value="sheet">sheet</option>
-              <option value="m">m (meter)</option>
-              <option value="kg">kg</option>
-              <option value="roll">roll</option>
-              <option value="pail">pail</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Cost (ETB) *</label>
-            <input id="new-mat-cost" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Price (ETB) *</label>
-            <input id="new-mat-price" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
-          </div>
+      <form onsubmit="handleStockAdjustment(event)" class="p-6 space-y-4">
+        <input type="hidden" id="adj-material-id" />
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <p id="adj-material-name" class="font-bold text-sm"></p>
+          <p id="adj-current-stock" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          <div id="new-mat-stock-wrapper">
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Opening Stock *</label>
-            <input id="new-mat-stock" type="number" step="0.001" min="0" required value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Adjustment Type</label>
+            <select id="adj-direction" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="-1">Deduct (-)</option>
+              <option value="1">Add (+)</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Reorder Alert Level *</label>
-            <input id="new-mat-reorder" type="number" step="0.001" min="0" required value="10" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Quantity *</label>
+            <input id="adj-qty" type="number" step="0.001" min="0.001" required placeholder="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
           </div>
         </div>
 
-        <div class="pt-3 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-add-material')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
-          <button type="submit" id="btn-save-material" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold">Save Material</button>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Reason (Required) *</label>
+          <select id="adj-reason" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option value="Damaged / Torn Packaging">Damaged / Torn Packaging</option>
+            <option value="Water / Weather Damage">Water / Weather Damage</option>
+            <option value="Physical Yard Count Correction">Physical Yard Count Correction</option>
+            <option value="Customer Return to Yard">Customer Return to Yard</option>
+            <option value="Shrinkage / Loss">Shrinkage / Loss</option>
+          </select>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-adjust-stock')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">Record Adjustment</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: STOCK ADJUSTMENT (DAMAGE / COUNT CORRECTION)                 -->
+  <!-- MODAL 3: MATERIAL AUDIT TRAIL (MOVEMENT LEDGER)                       -->
   <!-- ===================================================================== -->
-  <!-- MODAL 4: ETHIOPIAN ERCA-APPROVED FISCAL RECEIPT MODAL                 -->
-  <!-- ===================================================================== -->
-  <div id="modal-receipt" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full shadow-2xl overflow-hidden my-auto">
-      <div id="receipt-printable" class="p-5 sm:p-6 space-y-3.5 font-mono text-xs text-slate-800 dark:text-slate-100">
-        <!-- ERCA Business Header -->
-        <div class="text-center border-b border-dashed border-slate-400 dark:border-slate-600 pb-3 space-y-0.5">
-          <p class="font-extrabold text-sm tracking-wide uppercase">SHI KOKEB GENERAL TRADING</p>
-          <p class="text-[11px]">Arbaminch Branch, Arbaminch, Ethiopia</p>
-          <p class="text-[11px] font-semibold">Business TIN: 0003415490</p>
-          <p class="text-[11px]">Tel: +251 93 3006 9227</p>
-          <div class="pt-2">
-            <span class="inline-block px-2 py-0.5 border border-slate-800 dark:border-slate-400 font-bold text-[11px] uppercase">
-              CASH SALES ATTACHMENT / FISCAL RECEIPT
-            </span>
-          </div>
+  <div id="modal-audit-trail" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="audit-title" class="font-bold text-base">Movement Ledger</h3>
+          <p id="audit-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-
-        <!-- Fiscal Metadata -->
-        <div class="space-y-1 border-b border-dashed border-slate-400 dark:border-slate-600 pb-3 text-[11px]">
-          <div class="flex justify-between"><span>FS No.:</span><span id="rcpt-fs-no" class="font-bold">00001428</span></div>
-          <div class="flex justify-between"><span>Ref Invoice:</span><span id="rcpt-number" class="font-semibold">INV-2026-0418</span></div>
-          <div class="flex justify-between"><span>Date & Time:</span><span id="rcpt-date"></span></div>
-          <div class="flex justify-between"><span>Cashier:</span><span id="rcpt-cashier" class="font-semibold">Enatnesh Girma</span></div>
-          <div class="flex justify-between"><span>Payment Mode:</span><span id="rcpt-status" class="font-bold uppercase"></span></div>
-          <div class="flex justify-between"><span>Customer:</span><span id="rcpt-customer" class="font-semibold text-right"></span></div>
-          <div class="flex justify-between"><span>Customer TIN:</span><span id="rcpt-customer-tin" class="font-bold"></span></div>
-        </div>
-
-        <!-- Mixed Cart Note (if non-receipt items were excluded from this fiscal receipt) -->
-        <div id="rcpt-mixed-note" class="hidden p-2 rounded bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-700 text-[10px] font-sans text-amber-900 dark:text-amber-200">
-          Note: Non-receipt items in this order were recorded separately without a fiscal invoice.
-        </div>
-
-        <!-- Line Items Header & Table -->
-        <div class="border-b border-dashed border-slate-400 dark:border-slate-600 pb-3">
-          <div class="grid grid-cols-12 text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 pb-1.5 border-b border-slate-200 dark:border-slate-700">
-            <span class="col-span-6">Description</span>
-            <span class="col-span-2 text-right">Qty</span>
-            <span class="col-span-4 text-right">Total (Ex-VAT)</span>
-          </div>
-          <div class="pt-2 space-y-2" id="rcpt-items"></div>
-        </div>
-
-        <!-- ERCA 15% VAT Tax Calculation Breakdown -->
-        <div class="space-y-1 text-[11px] border-b border-dashed border-slate-400 dark:border-slate-600 pb-3">
-          <div class="flex justify-between">
-            <span>Taxable Subtotal (Before 15% VAT)</span>
-            <span id="rcpt-subtotal" class="font-semibold"></span>
-          </div>
-          <div class="flex justify-between">
-            <span>VAT (15%)</span>
-            <span id="rcpt-vat" class="font-semibold"></span>
-          </div>
-          <div class="flex justify-between font-extrabold text-sm pt-1 border-t border-slate-300 dark:border-slate-700">
-            <span>GRAND TOTAL (ETB)</span>
-            <span id="rcpt-total"></span>
-          </div>
-          <div class="flex justify-between text-slate-600 dark:text-slate-300 pt-0.5">
-            <span>Amount Paid</span>
-            <span id="rcpt-paid"></span>
-          </div>
-          <div id="rcpt-balance-row" class="flex justify-between font-bold text-rose-600 dark:text-rose-400 hidden">
-            <span>Balance Due</span>
-            <span id="rcpt-balance"></span>
-          </div>
-        </div>
-
-        <!-- ERCA Approved Fiscal Footer -->
-        <div class="text-center space-y-1 pt-1 text-[11px]">
-          <p class="font-extrabold tracking-wider">★ ERCA APPROVED FISCAL RECEIPT ★</p>
-          <p class="font-semibold">MRC: ETB0049281</p>
-          <p class="text-[10px] text-slate-500 dark:text-slate-400">Thank you for your business!</p>
-        </div>
+        <button onclick="closeModal('modal-audit-trail')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
       </div>
-
-      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 transition">Print Fiscal Receipt</button>
-        <button onclick="closeModal('modal-receipt')" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition">Start Next Sale →</button>
-      </div>
+      <div id="audit-list" class="p-6 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 5: RESET DEMO CONFIRMATION                                      -->
+  <!-- MODAL 4: ETHIOPIAN ERCA-APPROVED FISCAL RECEIPT MODAL                 -->
+<!-- ... existing code ... -->
   <!-- ===================================================================== -->
-  <div id="modal-reset" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-6 space-y-4 shadow-2xl">
-      <h3 class="font-bold text-base">Reset Demo Data?</h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">This will restore all 12 construction materials, initial stock quantities, sample receipts, and ledger movements back to their original starting state.</p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('modal-reset')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
-        <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Yes, Reset Everything</button>
+  <!-- MODAL 6: ADD / EDIT USER (ADMIN ONLY)                                 -->
+  <!-- ===================================================================== -->
+  <div id="modal-user" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modal-user-title" class="font-bold text-base">Add Branch User</h3>
+        <button onclick="closeModal('modal-user')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
       </div>
+      <form id="form-user" onsubmit="handleSaveUser(event)" class="p-6 space-y-4">
+        <input type="hidden" id="edit-user-id" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Full Name *</label>
+            <input id="user-full-name" required placeholder="e.g., Hana Kebede" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Staff ID *</label>
+            <input id="user-staff-id" required placeholder="CSH-03" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Work Email *</label>
+            <input id="user-email" type="email" required placeholder="hana@shikokeb.et" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Phone Number</label>
+            <input id="user-phone" placeholder="+251 91 234 5678" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+          </div>
+        </div>
+
+        <div id="user-temp-pass-group">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Initial / Temporary Password *</label>
+          <input id="user-temp-password" type="text" placeholder="e.g., Temp@2026" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+          <p class="text-[11px] text-slate-400 mt-1">Staff will be required to create their own permanent password on first login.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Role *</label>
+            <select id="user-role" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+              <option value="cashier">Cashier (POS Only)</option>
+              <option value="shop_manager">Shop Manager (POS + Sales)</option>
+              <option value="admin">Admin (Full Access)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Account Status</label>
+            <select id="user-active" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 7: SUPABASE CONNECTION & SQL SCHEMA SETUP                       -->
+  <!-- ===================================================================== -->
+  <div id="modal-supabase-config" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Supabase Database & Auth Configuration</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Connect your Supabase project or leave blank to use Local Sandbox mode.</p>
+        </div>
+        <button onclick="closeModal('modal-supabase-config')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+      <form onsubmit="saveSupabaseConfig(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Supabase Project URL</label>
+          <input id="cfg-supabase-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Supabase Anon Public Key</label>
+          <input id="cfg-supabase-anon" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">Supabase PostgreSQL Schema & RPC</span>
+            <button type="button" onclick="copySupabaseSQL()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+              Copy SQL Setup
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            Paste the copied SQL into your Supabase <strong>SQL Editor</strong> to create <code>profiles</code>, <code>materials</code>, <code>sales</code>, <code>sale_items</code>, <code>stock_movements</code>, Row-Level Security policies, and the transactional <code>create_pos_sale</code> RPC function.
+          </p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button type="button" onclick="disconnectSupabase()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">Use Local Sandbox</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('modal-supabase-config')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">Save & Connect</button>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
     // =========================================================================
+    // 0. SUPABASE CLIENT & CONFIGURATION (OPTIONAL HARDCODED OR UI CONFIG)
+    // =========================================================================
+    const DEFAULT_SUPABASE_URL = '';      // Optional: paste your https://xxx.supabase.co here
+    const DEFAULT_SUPABASE_ANON_KEY = ''; // Optional: paste your Supabase anon public key here
+    const SUPABASE_CFG_KEY = 'shikokeb_supabase_cfg_v1';
+
+    let supabaseClient = null;
+    let isSupabaseLive = false;
+    let currentSessionUser = null; // Authenticated user object
+    let isRecoveryMode = false;
+
+    function getStoredSupabaseConfig() {
+      try {
+        const raw = localStorage.getItem(SUPABASE_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.url && parsed.anonKey) return parsed;
+        }
+      } catch (e) {}
+      if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_ANON_KEY) {
+        return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY };
+      }
+      return { url: '', anonKey: '' };
+    }
+
+    function initSupabaseClient() {
+      const cfg = getStoredSupabaseConfig();
+      if (cfg.url && cfg.anonKey && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+          isSupabaseLive = true;
+        } catch (err) {
+          console.error('Supabase init failed:', err);
+          supabaseClient = null;
+          isSupabaseLive = false;
+        }
+      } else {
+        supabaseClient = null;
+        isSupabaseLive = false;
+      }
+      updateDbStatusUI();
+    }
+
+    function updateDbStatusUI() {
+      const authPill = document.getElementById('auth-mode-pill');
+      const quickBox = document.getElementById('sandbox-quick-logins');
+      const headerDot = document.getElementById('header-db-dot');
+      const headerLabel = document.getElementById('header-db-label');
+
+      if (isSupabaseLive) {
+        if (authPill) {
+          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300';
+          authPill.textContent = 'Supabase Live DB';
+        }
+        if (quickBox) quickBox.classList.add('hidden');
+        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (headerLabel) headerLabel.textContent = 'Supabase Live';
+      } else {
+        if (authPill) {
+          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300';
+          authPill.textContent = 'Local Sandbox Mode';
+        }
+        if (quickBox) quickBox.classList.remove('hidden');
+        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        if (headerLabel) headerLabel.textContent = 'Sandbox DB';
+      }
+    }
+
+    function openSupabaseConfigModal() {
+      const cfg = getStoredSupabaseConfig();
+      document.getElementById('cfg-supabase-url').value = cfg.url || '';
+      document.getElementById('cfg-supabase-anon').value = cfg.anonKey || '';
+      openModal('modal-supabase-config');
+    }
+
+    async function saveSupabaseConfig(e) {
+      e.preventDefault();
+      const url = document.getElementById('cfg-supabase-url').value.trim();
+      const anonKey = document.getElementById('cfg-supabase-anon').value.trim();
+      if (!url || !anonKey) {
+        showToast('Enter both Supabase Project URL and Anon Key, or click "Use Local Sandbox".', 'error');
+        return;
+      }
+      localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url, anonKey }));
+      initSupabaseClient();
+      attachSupabaseAuthListener();
+      closeModal('modal-supabase-config');
+      currentSessionUser = null;
+      showAuthGateway('login');
+      showToast('Connected to Supabase! Please sign in with your Supabase staff account.');
+    }
+
+    function disconnectSupabase() {
+      localStorage.removeItem(SUPABASE_CFG_KEY);
+      initSupabaseClient();
+      closeModal('modal-supabase-config');
+      currentSessionUser = null;
+      showAuthGateway('login');
+      showToast('Switched to Local Sandbox Mode.');
+    }
+
+    function copySupabaseSQL() {
+      const sqlLines = [
+        '-- Shi Kokeb General Trading (Arbaminch Branch) - Supabase Schema & RPC',
+        'create extension if not exists "pgcrypto";',
+        '',
+        'create table if not exists public.profiles (',
+        '  id uuid primary key references auth.users(id) on delete cascade,',
+        '  staff_id text unique not null,',
+        '  full_name text not null,',
+        '  email text unique not null,',
+        '  phone text,',
+        '  role text not null default \'cashier\' check (role in (\'cashier\', \'shop_manager\', \'admin\')),',
+        '  is_active boolean not null default true,',
+        '  must_change_password boolean not null default true,',
+        '  created_at timestamptz not null default now()',
+        ');',
+        '',
+        'create table if not exists public.materials (',
+        '  id bigint generated by default as identity primary key,',
+        '  sku text unique not null,',
+        '  name text not null,',
+        '  spec text,',
+        '  category text not null,',
+        '  unit text not null,',
+        '  cost_price numeric(14,2) not null default 0,',
+        '  selling_price numeric(14,2) not null default 0,',
+        '  reorder_level numeric(12,3) not null default 0,',
+        '  current_stock numeric(12,3) not null default 0,',
+        '  purchased_with_receipt boolean not null default true,',
+        '  created_at timestamptz not null default now()',
+        ');',
+        '',
+        'create table if not exists public.sales (',
+        '  id bigint generated by default as identity primary key,',
+        '  receipt_no text not null,',
+        '  fs_no text,',
+        '  has_fiscal_receipt boolean not null default true,',
+        '  mixed_non_receipt_excluded boolean not null default false,',
+        '  cashier_id uuid references public.profiles(id),',
+        '  cashier_name text not null,',
+        '  cashier_staff_id text not null,',
+        '  customer_name text not null default \'Walk-in Customer\',',
+        '  customer_tin text default \'N/A\',',
+        '  subtotal_ex_vat numeric(14,2) not null default 0,',
+        '  vat_amount numeric(14,2) not null default 0,',
+        '  total_amount numeric(14,2) not null default 0,',
+        '  amount_paid numeric(14,2) not null default 0,',
+        '  payment_status text not null check (payment_status in (\'paid\', \'partial\', \'unpaid\')),',
+        '  sold_at timestamptz not null default now()',
+        ');',
+        '',
+        'create table if not exists public.sale_items (',
+        '  id bigint generated by default as identity primary key,',
+        '  sale_id bigint not null references public.sales(id) on delete cascade,',
+        '  material_id bigint not null references public.materials(id),',
+        '  name text not null,',
+        '  spec text,',
+        '  unit text not null,',
+        '  quantity numeric(12,3) not null,',
+        '  unit_price numeric(14,2) not null,',
+        '  line_total numeric(14,2) not null,',
+        '  purchased_with_receipt boolean not null default true',
+        ');',
+        '',
+        'create table if not exists public.stock_movements (',
+        '  id bigint generated by default as identity primary key,',
+        '  material_id bigint not null references public.materials(id),',
+        '  movement_type text not null check (movement_type in (\'stock_in\', \'stock_out\', \'adjustment\')),',
+        '  quantity_delta numeric(12,3) not null,',
+        '  reference_code text,',
+        '  reason text,',
+        '  created_at timestamptz not null default now()',
+        ');',
+        '',
+        'alter table public.profiles enable row level security;',
+        'alter table public.materials enable row level security;',
+        'alter table public.sales enable row level security;',
+        'alter table public.sale_items enable row level security;',
+        'alter table public.stock_movements enable row level security;',
+        '',
+        'create policy "Authenticated read all" on public.profiles for select to authenticated using (true);',
+        'create policy "Self or admin update profiles" on public.profiles for update to authenticated using (auth.uid() = id or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = \'admin\'));',
+        'create policy "Admin insert profiles" on public.profiles for insert to authenticated with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = \'admin\'));',
+        '',
+        'create policy "Authenticated read materials" on public.materials for select to authenticated using (true);',
+        'create policy "Admin manage materials" on public.materials for all to authenticated using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = \'admin\'));',
+        '',
+        'create policy "Authenticated read sales" on public.sales for select to authenticated using (true);',
+        'create policy "Authenticated insert sales" on public.sales for insert to authenticated with check (true);',
+        'create policy "Manager or admin update sales" on public.sales for update to authenticated using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role in (\'shop_manager\', \'admin\')));',
+        '',
+        'create policy "Authenticated read sale_items" on public.sale_items for select to authenticated using (true);',
+        'create policy "Authenticated insert sale_items" on public.sale_items for insert to authenticated with check (true);',
+        '',
+        'create policy "Authenticated read movements" on public.stock_movements for select to authenticated using (true);',
+        'create policy "Authenticated insert movements" on public.stock_movements for insert to authenticated with check (true);',
+        '',
+        'create or replace function public.create_pos_sale(p_sale jsonb, p_items jsonb)',
+        'returns bigint language plpgsql security definer as $$',
+        'declare',
+        '  v_sale_id bigint;',
+        '  v_item jsonb;',
+        'begin',
+        '  insert into public.sales (',
+        '    receipt_no, fs_no, has_fiscal_receipt, mixed_non_receipt_excluded,',
+        '    cashier_id, cashier_name, cashier_staff_id, customer_name, customer_tin,',
+        '    subtotal_ex_vat, vat_amount, total_amount, amount_paid, payment_status',
+        '  ) values (',
+        '    p_sale->>\'receipt_no\',',
+        '    nullif(p_sale->>\'fs_no\', \'\'),',
+        '    (p_sale->>\'has_fiscal_receipt\')::boolean,',
+        '    (p_sale->>\'mixed_non_receipt_excluded\')::boolean,',
+        '    nullif(p_sale->>\'cashier_id\', \'\')::uuid,',
+        '    p_sale->>\'cashier_name\',',
+        '    p_sale->>\'cashier_staff_id\',',
+        '    p_sale->>\'customer_name\',',
+        '    p_sale->>\'customer_tin\',',
+        '    (p_sale->>\'subtotal_ex_vat\')::numeric,',
+        '    (p_sale->>\'vat_amount\')::numeric,',
+        '    (p_sale->>\'total_amount\')::numeric,',
+        '    (p_sale->>\'amount_paid\')::numeric,',
+        '    p_sale->>\'payment_status\'',
+        '  ) returning id into v_sale_id;',
+        '',
+        '  for v_item in select * from jsonb_array_elements(p_items) loop',
+        '    update public.materials',
+        '    set current_stock = current_stock - (v_item->>\'quantity\')::numeric',
+        '    where id = (v_item->>\'material_id\')::bigint',
+        '      and current_stock >= (v_item->>\'quantity\')::numeric;',
+        '    if not found then',
+        '      raise exception \'Insufficient stock for material %\', v_item->>\'name\';',
+        '    end if;',
+        '',
+        '    insert into public.sale_items (',
+        '      sale_id, material_id, name, spec, unit, quantity, unit_price, line_total, purchased_with_receipt',
+        '    ) values (',
+        '      v_sale_id,',
+        '      (v_item->>\'material_id\')::bigint,',
+        '      v_item->>\'name\',',
+        '      v_item->>\'spec\',',
+        '      v_item->>\'unit\',',
+        '      (v_item->>\'quantity\')::numeric,',
+        '      (v_item->>\'unit_price\')::numeric,',
+        '      (v_item->>\'line_total\')::numeric,',
+        '      (v_item->>\'purchasedWithReceipt\')::boolean',
+        '    );',
+        '',
+        '    insert into public.stock_movements (material_id, movement_type, quantity_delta, reference_code, reason)',
+        '    values (',
+        '      (v_item->>\'material_id\')::bigint,',
+        '      \'stock_out\',',
+        '      -((v_item->>\'quantity\')::numeric),',
+        '      coalesce(nullif(p_sale->>\'fs_no\', \'\'), \'NO-RECEIPT\'),',
+        '      \'Counter sale (\' || (p_sale->>\'payment_status\') || \')\'',
+        '    );',
+        '  end loop;',
+        '',
+        '  return v_sale_id;',
+        'end;',
+        '$$;'
+      ];
+
+      const ta = document.createElement('textarea');
+      ta.value = sqlLines.join('\n');
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Supabase SQL setup copied to clipboard!');
+    }
+
+    // =========================================================================
     // 1. INITIAL SEED DATA & APPLICATION STATE
     // =========================================================================
-    const STORAGE_KEY = 'shikokeb_arbaminch_mvp_v2';
-    const CASHIER_NAME = 'Enatnesh Girma';
+    const STORAGE_KEY = 'shikokeb_arbaminch_mvp_v4';
+    const SESSION_KEY = 'shikokeb_arbaminch_session_v4';
     const VAT_RATE = 0.15;
 
-    const SEED_MATERIALS = [
-      { id: 1, sku: 'CEM-001', name: 'Dangote OPC Cement', spec: '42.5N (50kg)', category: 'Cement', unit: 'bag', cost_price: 1180, selling_price: 1320, reorder_level: 30, current_stock: 18, purchasedWithReceipt: true },
-      { id: 2, sku: 'CEM-002', name: 'Mugher PPC Cement', spec: '32.5R (50kg)', category: 'Cement', unit: 'bag', cost_price: 1090, selling_price: 1220, reorder_level: 40, current_stock: 145, purchasedWithReceipt: true },
-      { id: 3, sku: 'STL-012', name: 'Deformed Rebar 12mm', spec: '12m ribbed bar', category: 'Steel & Rebar', unit: 'pcs', cost_price: 1450, selling_price: 1650, reorder_level: 50, current_stock: 85, purchasedWithReceipt: true },
-      { id: 4, sku: 'STL-016', name: 'Deformed Rebar 16mm', spec: '12m ribbed bar', category: 'Steel & Rebar', unit: 'pcs', cost_price: 2580, selling_price: 2890, reorder_level: 25, current_stock: 12, purchasedWithReceipt: true },
-      { id: 5, sku: 'STL-090', name: 'Binding Wire 1.5mm', spec: 'Annealed black', category: 'Steel & Rebar', unit: 'kg', cost_price: 165, selling_price: 195, reorder_level: 20, current_stock: 64.5, purchasedWithReceipt: false },
-      { id: 6, sku: 'ROF-028', name: 'Galvanized Roofing Sheet', spec: '28 Gauge Corrugated', category: 'Roofing', unit: 'sheet', cost_price: 890, selling_price: 1020, reorder_level: 20, current_stock: 0, purchasedWithReceipt: true },
-      { id: 7, sku: 'ROF-400', name: 'EGA 400 Roofing Sheet', spec: '0.4mm Colored', category: 'Roofing', unit: 'sheet', cost_price: 1420, selling_price: 1620, reorder_level: 15, current_stock: 54, purchasedWithReceipt: true },
-      { id: 8, sku: 'PNT-020', name: 'Mega Weatherguard Paint', spec: '20L Exterior White', category: 'Paint', unit: 'pail', cost_price: 4600, selling_price: 5350, reorder_level: 10, current_stock: 9, purchasedWithReceipt: true },
-      { id: 9, sku: 'PLM-020', name: 'PPR Water Pipe 20mm', spec: 'PN20 (4m length)', category: 'Plumbing', unit: 'pcs', cost_price: 240, selling_price: 295, reorder_level: 30, current_stock: 110, purchasedWithReceipt: true },
-      { id: 10, sku: 'PLM-110', name: 'PVC Drainage Pipe 110mm', spec: 'Heavy Duty (6m)', category: 'Plumbing', unit: 'pcs', cost_price: 1120, selling_price: 1340, reorder_level: 15, current_stock: 28, purchasedWithReceipt: true },
-      { id: 11, sku: 'ELC-025', name: 'Copper Electrical Cable', spec: '2.5mm² Single Core', category: 'Electrical', unit: 'm', cost_price: 48, selling_price: 62, reorder_level: 100, current_stock: 340.0, purchasedWithReceipt: true },
-      { id: 12, sku: 'WOD-018', name: 'Eucalyptus Scaffolding Pole', spec: '6m Treated Timber', category: 'Timber & Boards', unit: 'pcs', cost_price: 380, selling_price: 460, reorder_level: 25, current_stock: 60, purchasedWithReceipt: false }
+    const SEED_USERS = [
+      { id: 1, staff_id: 'CSH-01', full_name: 'Dawit Tadesse', email: 'dawit@shikokeb.et', password: 'Cashier@123', phone: '+251 91 120 4410', role: 'cashier', is_active: true, must_change_password: false },
+      { id: 2, staff_id: 'CSH-02', full_name: 'Selamawit Bekele', email: 'selam@shikokeb.et', password: 'Cashier@123', phone: '+251 91 245 8821', role: 'cashier', is_active: true, must_change_password: false },
+      { id: 3, staff_id: 'MGR-01', full_name: 'Biruk Haile', email: 'manager@shikokeb.et', password: 'Manager@123', phone: '+251 91 356 7732', role: 'shop_manager', is_active: true, must_change_password: false },
+      { id: 4, staff_id: 'ADM-01', full_name: 'Mekdes Alemu', email: 'admin@shikokeb.et', password: 'Admin@123', phone: '+251 91 489 1109', role: 'admin', is_active: true, must_change_password: false },
+      { id: 5, staff_id: 'CSH-03', full_name: 'Yohannes Girma', email: 'newstaff@shikokeb.et', password: 'Temp@1234', phone: '+251 91 512 9044', role: 'cashier', is_active: true, must_change_password: true }
     ];
 
+    const SEED_MATERIALS = [
+// ... existing code ...
     function buildDefaultState() {
       const now = Date.now();
       return {
         nextFsNumber: 1428,
+        users: JSON.parse(JSON.stringify(SEED_USERS)),
         materials: JSON.parse(JSON.stringify(SEED_MATERIALS)),
         sales: [
-          {
-            id: 101,
-            receipt_no: 'INV-2026-0418',
-            fs_no: '00001426',
-            has_fiscal_receipt: true,
-            mixed_non_receipt_excluded: false,
-            cashier_name: CASHIER_NAME,
-            customer_name: 'Dawit Bekele (Contractor)',
-            customer_tin: '0029481722',
-            subtotal_ex_vat: 46200,
-            vat_amount: 6930,
-            total_amount: 53130,
-            amount_paid: 53130,
-            payment_status: 'paid',
-            sold_at: new Date(now - 1000 * 60 * 95).toISOString(),
-            items: [
-              { material_id: 2, name: 'Mugher PPC Cement', spec: '32.5R (50kg)', unit: 'bag', quantity: 25, unit_price: 1220, line_total: 30500, purchasedWithReceipt: true },
-              { material_id: 3, name: 'Deformed Rebar 12mm', spec: '12m ribbed bar', unit: 'pcs', quantity: 10, unit_price: 1570, line_total: 15700, purchasedWithReceipt: true }
-            ]
-          },
-          {
-            id: 102,
-            receipt_no: 'INV-2026-0419',
-            fs_no: '00001427',
-            has_fiscal_receipt: true,
-            mixed_non_receipt_excluded: false,
-            cashier_name: CASHIER_NAME,
-            customer_name: 'Selamawit Building PLC',
-            customer_tin: '0051928374',
-            subtotal_ex_vat: 34680,
-            vat_amount: 5202,
-            total_amount: 39882,
-            amount_paid: 15000,
-            payment_status: 'partial',
-            sold_at: new Date(now - 1000 * 60 * 35).toISOString(),
-            items: [
-              { material_id: 4, name: 'Deformed Rebar 16mm', spec: '12m ribbed bar', unit: 'pcs', quantity: 12, unit_price: 2890, line_total: 34680, purchasedWithReceipt: true }
-            ]
-          }
-        ],
-        movements: [
-          { id: 1, material_id: 2, movement_type: 'stock_in', quantity_delta: 170, reference_code: 'SUP-2026-091', reason: 'Supplier delivery (Mugher)', created_at: new Date(now - 1000 * 60 * 240).toISOString() },
-          { id: 2, material_id: 2, movement_type: 'stock_out', quantity_delta: -25, reference_code: 'FS-00001426', reason: 'Counter sale (With Receipt)', created_at: new Date(now - 1000 * 60 * 95).toISOString() },
-          { id: 3, material_id: 3, movement_type: 'stock_out', quantity_delta: -10, reference_code: 'FS-00001426', reason: 'Counter sale (With Receipt)', created_at: new Date(now - 1000 * 60 * 95).toISOString() },
-          { id: 4, material_id: 4, movement_type: 'stock_out', quantity_delta: -12, reference_code: 'FS-00001427', reason: 'Counter sale (Partial)', created_at: new Date(now - 1000 * 60 * 35).toISOString() },
-          { id: 5, material_id: 1, movement_type: 'adjustment', quantity_delta: -2, reference_code: 'ADJ-014', reason: 'Damaged / Torn Packaging', created_at: new Date(now - 1000 * 60 * 18).toISOString() }
-        ]
-      };
-    }
-
+// ... existing code ...
     let state = loadState();
     let activeTab = 'dashboard';
     let posCategory = 'All';
     let cart = []; // { material_id, quantity, unit_price }
     let posPaymentStatus = 'paid';
     let salesFilter = 'all';
+    let salesCashierFilter = 'all';
     let stockInRows = [];
+
+    function getActiveUser() {
+      return currentSessionUser;
+    }
+
+    function getRoleLabel(role) {
+      if (role === 'admin') return 'Admin';
+      if (role === 'shop_manager') return 'Shop Manager';
+      return 'Cashier';
+    }
+
+    function getRoleBadgeClass(role) {
+      if (role === 'admin') return 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300';
+      if (role === 'shop_manager') return 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300';
+      return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300';
+    }
+
+    function canAccessTab(tab, role) {
+      if (role === 'cashier') return tab === 'pos';
+      if (role === 'shop_manager') return tab === 'pos' || tab === 'sales';
+      if (role === 'admin') return ['dashboard', 'pos', 'inventory', 'stockin', 'sales', 'users'].includes(tab);
+      return tab === 'pos';
+    }
+
+    function getDefaultTabForRole(role) {
+      if (role === 'cashier') return 'pos';
+      if (role === 'shop_manager') return 'sales';
+      return 'dashboard';
+    }
+
+    // =========================================================================
+    // 1B. AUTHENTICATION FLOWS (LOGIN, FIRST-TIME SETUP, FORGOT PASSWORD)
+    // =========================================================================
+    function showAuthGateway(view = 'login') {
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-gateway').classList.remove('hidden');
+      setAuthView(view);
+    }
+
+    function enterAuthenticatedApp(user) {
+      currentSessionUser = user;
+      if (!isSupabaseLive) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: user.id }));
+      }
+      document.getElementById('auth-gateway').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      applyRBAC();
+      switchTab(getDefaultTabForRole(user.role));
+    }
+
+    function setAuthView(view) {
+      const views = ['login', 'firsttime', 'forgot', 'recovery'];
+      views.forEach(v => {
+        const el = document.getElementById(`auth-view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== view);
+      });
+
+      const tabsBar = document.getElementById('auth-tabs-bar');
+      if (tabsBar) {
+        tabsBar.classList.toggle('hidden', view === 'forgot' || view === 'recovery');
+      }
+
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabFt = document.getElementById('auth-tab-firsttime');
+      if (tabLogin && tabFt) {
+        tabLogin.className = view === 'login'
+          ? 'py-3 text-xs font-bold border-b-2 border-orange-600 text-orange-600 dark:text-orange-400'
+          : 'py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+        tabFt.className = view === 'firsttime'
+          ? 'py-3 text-xs font-bold border-b-2 border-orange-600 text-orange-600 dark:text-orange-400'
+          : 'py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+      }
+    }
+
+    function quickDemoLogin(email, password) {
+      const emailInput = document.getElementById('login-email');
+      const passInput = document.getElementById('login-password');
+      if (emailInput) emailInput.value = email;
+      if (passInput) passInput.value = password;
+      handleLoginSubmit({ preventDefault: function () {} });
+    }
+
+    // Explicitly attach inline HTML event handlers to window for guaranteed global scope
+    window.quickDemoLogin = quickDemoLogin;
+    window.setAuthView = setAuthView;
+    window.handleLoginSubmit = handleLoginSubmit;
+    window.handleFirstTimeSetupSubmit = handleFirstTimeSetupSubmit;
+    window.handleForgotPasswordSubmit = handleForgotPasswordSubmit;
+    window.handleRecoveryUpdateSubmit = handleRecoveryUpdateSubmit;
+    window.logoutUser = logoutUser;
+    window.openSupabaseConfigModal = openSupabaseConfigModal;
+    window.saveSupabaseConfig = saveSupabaseConfig;
+    window.disconnectSupabase = disconnectSupabase;
+    window.copySupabaseSQL = copySupabaseSQL;
+
+    async function handleLoginSubmit(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      if (isSupabaseLive && supabaseClient) {
+        const btn = document.getElementById('btn-login-submit');
+        btn.disabled = true;
+        btn.textContent = 'Signing in...';
+        try {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+
+          const profile = await fetchSupabaseProfile(data.user.id, email);
+          if (!profile || profile.is_active === false) {
+            await supabaseClient.auth.signOut();
+            showToast('Your account is inactive or missing a staff profile. Contact Admin.', 'error');
+            return;
+          }
+
+          await loadSupabaseWorkspaceData();
+          if (profile.must_change_password) {
+            currentSessionUser = profile;
+            isRecoveryMode = false;
+            document.getElementById('recovery-banner-title').textContent = 'First-Time Password Setup Required';
+            document.getElementById('recovery-banner-desc').textContent = 'You signed in with a temporary password. Create your permanent password to continue.';
+            showAuthGateway('recovery');
+            return;
+          }
+
+          enterAuthenticatedApp(profile);
+          showToast(`Welcome back, ${profile.full_name}!`);
+        } catch (err) {
+          showToast(err.message || 'Invalid email or password.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sign In to Arbaminch POS';
+        }
+        return;
+      }
+
+      // Local Sandbox Mode Login
+      const user = state.users.find(u => (u.email || '').toLowerCase() === email && u.password === password);
+      if (!user) {
+        showToast('Invalid email or password. Use one of the quick demo buttons below.', 'error');
+        return;
+      }
+      if (user.is_active === false) {
+        showToast('This account has been deactivated by an Admin.', 'error');
+        return;
+      }
+
+      if (user.must_change_password) {
+        currentSessionUser = user;
+        isRecoveryMode = false;
+        document.getElementById('recovery-banner-title').textContent = 'First-Time Password Setup Required';
+        document.getElementById('recovery-banner-desc').textContent = `Welcome ${user.full_name}! Please create your permanent password before opening the POS.`;
+        showAuthGateway('recovery');
+        return;
+      }
+
+      enterAuthenticatedApp(user);
+      showToast(`Signed in as ${user.full_name} (${getRoleLabel(user.role)}).`);
+    }
+
+    async function handleFirstTimeSetupSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('ft-email').value.trim().toLowerCase();
+      const tempPass = document.getElementById('ft-temp-password').value;
+      const newPass = document.getElementById('ft-new-password').value;
+      const confirmPass = document.getElementById('ft-confirm-password').value;
+
+      if (newPass !== confirmPass) {
+        showToast('New passwords do not match.', 'error');
+        return;
+      }
+
+      if (isSupabaseLive && supabaseClient) {
+        try {
+          if (tempPass) {
+            const { error: signInErr } = await supabaseClient.auth.signInWithPassword({ email, password: tempPass });
+            if (signInErr) throw signInErr;
+          }
+          const { data: userData, error: updErr } = await supabaseClient.auth.updateUser({ password: newPass });
+          if (updErr) throw updErr;
+
+          const uid = userData.user?.id;
+          if (uid) {
+            await supabaseClient.from('profiles').update({ must_change_password: false }).eq('id', uid);
+            const profile = await fetchSupabaseProfile(uid, email);
+            await loadSupabaseWorkspaceData();
+            enterAuthenticatedApp(profile);
+            showToast('Password created! Welcome to Shi Kokeb Arbaminch POS.');
+          }
+        } catch (err) {
+          showToast(err.message || 'Could not complete first-time password setup.', 'error');
+        }
+        return;
+      }
+
+      // Sandbox Mode First-Time Setup
+      const user = state.users.find(u => (u.email || '').toLowerCase() === email);
+      if (!user) {
+        showToast('No staff account found with that email. Ask Admin to add you first.', 'error');
+        return;
+      }
+      if (tempPass && user.password !== tempPass) {
+        showToast('Temporary password does not match.', 'error');
+        return;
+      }
+      user.password = newPass;
+      user.must_change_password = false;
+      saveState();
+      enterAuthenticatedApp(user);
+      showToast(`Password set! Welcome, ${user.full_name}.`);
+    }
+
+    async function handleForgotPasswordSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+      const fb = document.getElementById('forgot-feedback');
+
+      if (isSupabaseLive && supabaseClient) {
+        try {
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+          });
+          if (error) throw error;
+          fb.classList.remove('hidden');
+          fb.textContent = `Recovery link sent to ${email}. Check your inbox and click the link to set a new password.`;
+          showToast('Password recovery email sent!');
+        } catch (err) {
+          showToast(err.message || 'Failed to send recovery email.', 'error');
+        }
+        return;
+      }
+
+      // Sandbox Mode Forgot Password -> Route directly to Set New Password screen for that user
+      const user = state.users.find(u => (u.email || '').toLowerCase() === email);
+      if (!user) {
+        showToast('No account found with that email in Sandbox mode.', 'error');
+        return;
+      }
+      currentSessionUser = user;
+      isRecoveryMode = true;
+      document.getElementById('recovery-banner-title').textContent = `Reset Password for ${user.full_name}`;
+      document.getElementById('recovery-banner-desc').textContent = 'Sandbox Recovery: Enter a new password below to regain access immediately.';
+      showAuthGateway('recovery');
+    }
+
+    async function handleRecoveryUpdateSubmit(e) {
+      e.preventDefault();
+      const newPass = document.getElementById('rec-new-password').value;
+      const confirmPass = document.getElementById('rec-confirm-password').value;
+
+      if (newPass !== confirmPass) {
+        showToast('Passwords do not match.', 'error');
+        return;
+      }
+
+      if (isSupabaseLive && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.auth.updateUser({ password: newPass });
+          if (error) throw error;
+          const uid = data.user.id;
+          await supabaseClient.from('profiles').update({ must_change_password: false }).eq('id', uid);
+          const profile = await fetchSupabaseProfile(uid, data.user.email);
+          await loadSupabaseWorkspaceData();
+          isRecoveryMode = false;
+          enterAuthenticatedApp(profile);
+          showToast('Your new password has been saved!');
+        } catch (err) {
+          showToast(err.message || 'Could not update password.', 'error');
+        }
+        return;
+      }
+
+      if (!currentSessionUser) return;
+      const target = state.users.find(u => u.id === currentSessionUser.id);
+      if (target) {
+        target.password = newPass;
+        target.must_change_password = false;
+        saveState();
+        isRecoveryMode = false;
+        enterAuthenticatedApp(target);
+        showToast('Password updated successfully!');
+      }
+    }
+
+    async function logoutUser() {
+      if (isSupabaseLive && supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      localStorage.removeItem(SESSION_KEY);
+      currentSessionUser = null;
+      cart = [];
+      showAuthGateway('login');
+      showToast('Signed out.');
+    }
+
+    function attachSupabaseAuthListener() {
+      if (!isSupabaseLive || !supabaseClient) return;
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'PASSWORD_RECOVERY' && session?.user) {
+          isRecoveryMode = true;
+          document.getElementById('recovery-banner-title').textContent = 'Password Recovery';
+          document.getElementById('recovery-banner-desc').textContent = 'Enter your new password below to complete account recovery.';
+          showAuthGateway('recovery');
+        }
+      });
+    }
+
+    async function fetchSupabaseProfile(userId, emailFallback = '') {
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+      if (error || !data) {
+        return {
+          id: userId,
+          staff_id: 'ADM-01',
+          full_name: emailFallback.split('@')[0] || 'Branch User',
+          email: emailFallback,
+          phone: '',
+          role: 'admin',
+          is_active: true,
+          must_change_password: false
+        };
+      }
+      return data;
+    }
+
+    async function loadSupabaseWorkspaceData() {
+      if (!isSupabaseLive || !supabaseClient) return;
+      try {
+        const [matRes, salesRes, itemsRes, movRes, profRes] = await Promise.all([
+          supabaseClient.from('materials').select('*').order('id', { ascending: true }),
+          supabaseClient.from('sales').select('*').order('sold_at', { ascending: false }),
+          supabaseClient.from('sale_items').select('*'),
+          supabaseClient.from('stock_movements').select('*').order('created_at', { ascending: false }).limit(200),
+          supabaseClient.from('profiles').select('*').order('created_at', { ascending: true })
+        ]);
+
+        if (matRes.data) {
+          state.materials = matRes.data.map(m => ({
+            ...m,
+            cost_price: Number(m.cost_price),
+            selling_price: Number(m.selling_price),
+            reorder_level: Number(m.reorder_level),
+            current_stock: Number(m.current_stock),
+            purchasedWithReceipt: m.purchased_with_receipt !== false
+          }));
+        }
+
+        if (salesRes.data) {
+          const itemsBySale = {};
+          (itemsRes.data || []).forEach(it => {
+            if (!itemsBySale[it.sale_id]) itemsBySale[it.sale_id] = [];
+            itemsBySale[it.sale_id].push({
+              ...it,
+              quantity: Number(it.quantity),
+              unit_price: Number(it.unit_price),
+              line_total: Number(it.line_total),
+              purchasedWithReceipt: it.purchased_with_receipt !== false
+            });
+          });
+          state.sales = salesRes.data.map(s => ({
+            ...s,
+            subtotal_ex_vat: Number(s.subtotal_ex_vat),
+            vat_amount: Number(s.vat_amount),
+            total_amount: Number(s.total_amount),
+            amount_paid: Number(s.amount_paid),
+            items: itemsBySale[s.id] || []
+          }));
+          const maxFs = state.sales.reduce((mx, s) => Math.max(mx, parseInt(s.fs_no || '0', 10) || 0), 1427);
+          state.nextFsNumber = maxFs + 1;
+        }
+
+        if (movRes.data) {
+          state.movements = movRes.data.map(mv => ({
+            ...mv,
+            quantity_delta: Number(mv.quantity_delta)
+          }));
+        }
+
+        if (profRes.data) {
+          state.users = profRes.data;
+        }
+      } catch (err) {
+        console.error('Error syncing Supabase workspace data:', err);
+        showToast('Warning: Could not load some Supabase tables. Verify SQL setup.', 'warning');
+      }
+    }
+
+    function applyRBAC() {
+      const user = getActiveUser();
+      if (!user) return;
+      const role = user.role;
+
+      const badgeClass = `px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${getRoleBadgeClass(role)}`;
+      const headerBadge = document.getElementById('header-role-badge');
+      const headerName = document.getElementById('header-user-name');
+      if (headerBadge) {
+        headerBadge.className = badgeClass;
+        headerBadge.textContent = getRoleLabel(role);
+      }
+      if (headerName) headerName.textContent = user.full_name;
+
+      const mobName = document.getElementById('mobile-active-user-name');
+      const mobMeta = document.getElementById('mobile-active-user-meta');
+      const mobBadge = document.getElementById('mobile-active-role-badge');
+      if (mobName) mobName.textContent = user.full_name;
+      if (mobMeta) mobMeta.textContent = `${user.staff_id} • ${getRoleLabel(role)}`;
+      if (mobBadge) {
+        mobBadge.className = `px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0 ${getRoleBadgeClass(role)}`;
+        mobBadge.textContent = getRoleLabel(role);
+      }
+
+      const posCashierLabel = document.getElementById('pos-cashier-label');
+      if (posCashierLabel) {
+        posCashierLabel.textContent = `${user.full_name} (${user.staff_id})`;
+      }
+
+      // Show/hide elements based on data-roles
+      document.querySelectorAll('[data-roles]').forEach(el => {
+        const allowed = el.dataset.roles.split(',').map(s => s.trim());
+        el.classList.toggle('hidden', !allowed.includes(role));
+      });
+
+      if (!canAccessTab(activeTab, role)) {
+        activeTab = getDefaultTabForRole(role);
+      }
+    }
 
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          // Ensure backward compatibility for purchasedWithReceipt flag
           if (Array.isArray(parsed.materials)) {
             parsed.materials.forEach(m => {
               if (typeof m.purchasedWithReceipt !== 'boolean') m.purchasedWithReceipt = true;
             });
+          }
+          if (!Array.isArray(parsed.users) || parsed.users.length === 0) {
+            parsed.users = JSON.parse(JSON.stringify(SEED_USERS));
           }
           if (!parsed.nextFsNumber) parsed.nextFsNumber = 1428;
           return parsed;
@@ -845,471 +1200,19 @@
       } catch (e) { /* ignore storage errors */ }
       return buildDefaultState();
     }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) { /* ignore storage errors */ }
-    }
-
-    // =========================================================================
-    // 2. FORMATTING & UI HELPERS
-    // =========================================================================
-    function formatMoney(etbAmount) {
-      const formatted = Number(etbAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      return `ETB ${formatted}`;
-    }
-
-    function formatQty(num) {
-      return Number(Number(num || 0).toFixed(3)).toString();
-    }
-
-    function formatFsNumber(num) {
-      return String(num).padStart(8, '0');
-    }
-
-    function timeAgo(iso) {
-      const mins = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-      if (mins < 60) return `${mins}m ago`;
-      const hrs = Math.floor(mins / 60);
-      if (hrs < 24) return `${hrs}h ago`;
-      return new Date(iso).toLocaleDateString();
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const colors = type === 'error'
-        ? 'bg-rose-600 text-white'
-        : type === 'warning'
-        ? 'bg-amber-600 text-white'
-        : 'bg-slate-900 dark:bg-emerald-600 text-white';
-
-      const toast = document.createElement('div');
-      toast.className = `${colors} pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-200`;
-      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100">✕</button>`;
-      container.appendChild(toast);
-      setTimeout(() => { if (toast.parentElement) toast.remove(); }, 4200);
-    }
-
-    function toggleTheme() {
-      document.documentElement.classList.toggle('dark');
-    }
-
-    function toggleMobileDrawer(open) {
-      const drawer = document.getElementById('mobile-drawer');
-      const backdrop = document.getElementById('mobile-drawer-backdrop');
-      if (open) {
-        backdrop.classList.remove('hidden');
-        drawer.classList.remove('-translate-x-full');
-      } else {
-        backdrop.classList.add('hidden');
-        drawer.classList.add('-translate-x-full');
-      }
-    }
-
-    function scrollToMobileCart() {
-      const el = document.getElementById('pos-cart-panel');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
+// ... existing code ...
     function switchTab(tab, subFilter = null) {
+      const user = getActiveUser();
+      if (!user) return;
+      if (!canAccessTab(tab, user.role)) {
+        const fallback = getDefaultTabForRole(user.role);
+        showToast(`Access restricted for ${getRoleLabel(user.role)}. Redirected to ${fallback === 'pos' ? 'Counter POS' : 'Sales History'}.`, 'warning');
+        tab = fallback;
+      }
+
       activeTab = tab;
-      ['dashboard', 'pos', 'inventory', 'stockin', 'sales'].forEach(t => {
-        document.getElementById(`screen-${t}`).classList.toggle('hidden', t !== tab);
-      });
-
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const isCurrent = btn.dataset.tab === tab;
-        btn.className = isCurrent
-          ? 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-orange-600 text-white shadow-xs'
-          : 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
-      });
-
-      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
-        const isCurrent = btn.dataset.tab === tab;
-        btn.className = isCurrent
-          ? 'mobile-nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-orange-600 text-white shadow-xs'
-          : 'mobile-nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
-      });
-
-      if (tab === 'pos') {
-        renderPOSCategories();
-        renderPOSMaterials();
-        renderCart();
-      } else if (tab === 'inventory') {
-        populateInventoryCategoryFilter();
-        renderInventoryTable();
-      } else if (tab === 'stockin') {
-        if (stockInRows.length === 0) addStockInRow();
-        renderStockInRows();
-      } else if (tab === 'sales') {
-        if (subFilter) salesFilter = subFilter;
-        renderSalesLedger();
-      } else {
-        renderDashboard();
-      }
-    }
-
-    function jumpToLowStockInventory() {
-      document.getElementById('inv-status-filter').value = 'low';
-      switchTab('inventory');
-    }
-
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    // =========================================================================
-    // 3. DASHBOARD RENDERING
-    // =========================================================================
-    function renderDashboard() {
-      const lowStockItems = state.materials
-        .filter(m => m.current_stock <= m.reorder_level)
-        .sort((a, b) => (a.current_stock - a.reorder_level) - (b.current_stock - b.reorder_level));
-
-      // Update Desktop & Mobile Top Nav Badges
-      ['badge-low-stock', 'mobile-badge-low-stock'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.textContent = lowStockItems.length;
-          el.classList.toggle('hidden', lowStockItems.length === 0);
-        }
-      });
-
-      const unpaidSales = state.sales.filter(s => s.payment_status !== 'paid');
-      ['badge-unpaid-count', 'mobile-badge-unpaid-count'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.textContent = unpaidSales.length;
-          el.classList.toggle('hidden', unpaidSales.length === 0);
-        }
-      });
-
-      // KPIs
-      const todaySalesTotal = state.sales.reduce((sum, s) => sum + s.total_amount, 0);
-      document.getElementById('kpi-today-sales').textContent = formatMoney(todaySalesTotal);
-      document.getElementById('kpi-today-count').textContent = `${state.sales.length} sales recorded today`;
-
-      const totalCostVal = state.materials.reduce((sum, m) => sum + (m.current_stock * m.cost_price), 0);
-      const totalRetailVal = state.materials.reduce((sum, m) => sum + (m.current_stock * m.selling_price), 0);
-      document.getElementById('kpi-stock-cost').textContent = formatMoney(totalCostVal);
-      document.getElementById('kpi-stock-retail').textContent = `Retail est: ${formatMoney(totalRetailVal)}`;
-
-      document.getElementById('kpi-low-stock').textContent = `${lowStockItems.length} ${lowStockItems.length === 1 ? 'Item' : 'Items'}`;
-
-      const creditDue = unpaidSales.reduce((sum, s) => sum + (s.total_amount - s.amount_paid), 0);
-      document.getElementById('kpi-credit-due').textContent = formatMoney(creditDue);
-      document.getElementById('kpi-credit-count').textContent = `${unpaidSales.length} open contractor balances`;
-
-      // Low-Stock Alert Queue
-      const queueEl = document.getElementById('dashboard-low-stock-list');
-      if (lowStockItems.length === 0) {
-        queueEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500 dark:text-slate-400">All materials are comfortably above reorder levels.</div>`;
-      } else {
-        queueEl.innerHTML = lowStockItems.map(m => {
-          const isOut = m.current_stock <= 0;
-          return `
-            <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-mono text-xs text-slate-400">${m.sku}</span>
-                  <span class="font-semibold text-sm truncate">${m.name}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isOut ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'}">
-                    ${isOut ? 'OUT OF STOCK' : 'LOW STOCK'}
-                  </span>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  On Hand: <strong class="text-slate-800 dark:text-slate-200">${formatQty(m.current_stock)} ${m.unit}</strong> • Reorder Level: ${formatQty(m.reorder_level)} ${m.unit}
-                </p>
-              </div>
-              <button onclick="quickRestockMaterial(${m.id})" class="shrink-0 px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-600 text-orange-700 hover:text-white dark:bg-orange-500/15 dark:hover:bg-orange-600 dark:text-orange-300 dark:hover:text-white text-xs font-bold transition">
-                Restock Now
-              </button>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // Recent Activity Feed
-      const feedEl = document.getElementById('dashboard-activity-feed');
-      const recent = [...state.movements].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 10);
-      feedEl.innerHTML = recent.map(mov => {
-        const mat = state.materials.find(m => m.id === mov.material_id);
-        const name = mat ? mat.name : 'Material';
-        const unit = mat ? mat.unit : '';
-        const isPos = mov.quantity_delta > 0;
-        const badge = mov.movement_type === 'stock_in'
-          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
-          : mov.movement_type === 'stock_out'
-          ? 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
-          : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300';
-
-        return `
-          <div class="px-5 py-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${badge}">${mov.movement_type.replace('_', ' ')}</span>
-                <span class="text-sm font-semibold truncate">${name}</span>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">${mov.reason || ''} ${mov.reference_code ? `• <span class="font-mono">${mov.reference_code}</span>` : ''}</p>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="font-mono text-xs font-bold ${isPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-                ${isPos ? '+' : ''}${formatQty(mov.quantity_delta)} ${unit}
-              </p>
-              <p class="text-[11px] text-slate-400">${timeAgo(mov.created_at)}</p>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 4. COUNTER POS & CONDITIONAL ERCA RECEIPT WORKFLOW
-    // =========================================================================
-    function renderPOSCategories() {
-      const categories = ['All', ...new Set(state.materials.map(m => m.category))];
-      const container = document.getElementById('pos-category-pills');
-      container.innerHTML = categories.map(cat => {
-        const active = cat === posCategory;
-        return `
-          <button onclick="posCategory='${cat}'; renderPOSCategories(); renderPOSMaterials();" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-slate-900 text-white dark:bg-orange-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'}">
-            ${cat}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderPOSMaterials() {
-      const q = (document.getElementById('pos-search').value || '').trim().toLowerCase();
-      const filtered = state.materials.filter(m => {
-        const matchCat = posCategory === 'All' || m.category === posCategory;
-        const matchText = !q || m.name.toLowerCase().includes(q) || m.sku.toLowerCase().includes(q) || (m.spec && m.spec.toLowerCase().includes(q));
-        return matchCat && matchText;
-      });
-
-      const grid = document.getElementById('pos-materials-grid');
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-500">No materials match "${q}".</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(m => {
-        const isOut = m.current_stock <= 0;
-        const isLow = !isOut && m.current_stock <= m.reorder_level;
-        const inCart = cart.find(c => c.material_id === m.id);
-        const receiptBadge = m.purchasedWithReceipt
-          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">With Receipt</span>`
-          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">No Receipt</span>`;
-
-        return `
-          <button type="button" ${isOut ? 'disabled' : `onclick="addToCart(${m.id})"`} class="text-left p-4 rounded-2xl border transition flex flex-col justify-between gap-3 ${isOut ? 'opacity-55 cursor-not-allowed bg-slate-100/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800' : inCart ? 'bg-orange-50/60 dark:bg-orange-500/10 border-orange-500 shadow-xs' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-orange-400 shadow-xs'}">
-            <div>
-              <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-mono text-[11px] font-semibold text-slate-400">${m.sku}</span>
-                  ${receiptBadge}
-                </div>
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isOut ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' : isLow ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'}">
-                  ${isOut ? 'Out of Stock' : `${formatQty(m.current_stock)} ${m.unit}`}
-                </span>
-              </div>
-              <h3 class="font-bold text-sm mt-1.5 leading-snug">${m.name}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${m.spec || m.category}</p>
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div>
-                <span class="font-extrabold text-sm text-slate-900 dark:text-white">${formatMoney(m.selling_price)}</span>
-                <span class="text-[11px] text-slate-400">/ ${m.unit}</span>
-              </div>
-              ${inCart ? `<span class="px-2 py-0.5 rounded-lg bg-orange-600 text-white text-xs font-bold">${formatQty(inCart.quantity)} in cart</span>` : `<span class="text-xs font-semibold text-orange-600 dark:text-orange-400">+ Add</span>`}
-            </div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function addToCart(materialId) {
-      const mat = state.materials.find(m => m.id === materialId);
-      if (!mat || mat.current_stock <= 0) return;
-
-      const existing = cart.find(c => c.material_id === materialId);
-      if (existing) {
-        if (existing.quantity + 1 > mat.current_stock) {
-          showToast(`Only ${formatQty(mat.current_stock)} ${mat.unit} available in yard.`, 'warning');
-          return;
-        }
-        existing.quantity = Number((existing.quantity + 1).toFixed(3));
-      } else {
-        cart.push({ material_id: materialId, quantity: 1, unit_price: mat.selling_price });
-      }
-      renderPOSMaterials();
-      renderCart();
-    }
-
-    function updateCartQty(materialId, newQtyRaw) {
-      const mat = state.materials.find(m => m.id === materialId);
-      const item = cart.find(c => c.material_id === materialId);
-      if (!mat || !item) return;
-
-      const val = parseFloat(newQtyRaw);
-      if (isNaN(val) || val <= 0) {
-        cart = cart.filter(c => c.material_id !== materialId);
-      } else if (val > mat.current_stock) {
-        showToast(`Cannot exceed available stock (${formatQty(mat.current_stock)} ${mat.unit}).`, 'warning');
-        item.quantity = mat.current_stock;
-      } else {
-        item.quantity = Number(val.toFixed(3));
-      }
-      renderPOSMaterials();
-      renderCart();
-    }
-
-    function updateCartPrice(materialId, newPriceRaw) {
-      const item = cart.find(c => c.material_id === materialId);
-      const val = parseFloat(newPriceRaw);
-      if (item && !isNaN(val) && val >= 0) {
-        item.unit_price = val;
-        renderCartTotals();
-      }
-    }
-
-    function clearCart() {
-      cart = [];
-      renderPOSMaterials();
-      renderCart();
-    }
-
-    function setPaymentStatus(status) {
-      posPaymentStatus = status;
-      ['paid', 'partial', 'unpaid'].forEach(st => {
-        const btn = document.getElementById(`pay-status-${st}`);
-        const active = st === status;
-        btn.className = active
-          ? 'py-2 px-3 rounded-xl text-xs font-bold border border-orange-600 bg-orange-600 text-white transition'
-          : 'py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
-      });
-      document.getElementById('pos-partial-box').classList.toggle('hidden', status !== 'partial');
-    }
-
-    function renderCart() {
-      ['badge-cart-count', 'mobile-badge-cart-count'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.textContent = cart.length;
-          el.classList.toggle('hidden', cart.length === 0);
-        }
-      });
-
-      const mobileBar = document.getElementById('mobile-pos-bar');
-      if (mobileBar) {
-        mobileBar.classList.toggle('hidden', cart.length === 0 || activeTab !== 'pos');
-        document.getElementById('mobile-bar-count').textContent = cart.length;
-      }
-
-      const container = document.getElementById('pos-cart-items');
-      if (cart.length === 0) {
-        container.innerHTML = `
-          <div class="py-10 text-center text-slate-400">
-            <p class="text-sm font-medium">Cart is empty</p>
-            <p class="text-xs mt-1">Tap any material card on the left to add items.</p>
-          </div>
-        `;
-      } else {
-        container.innerHTML = cart.map(item => {
-          const mat = state.materials.find(m => m.id === item.material_id);
-          const lineTotal = item.quantity * item.unit_price;
-          const badge = mat.purchasedWithReceipt
-            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">ERCA Receipt</span>`
-            : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">No Receipt</span>`;
-
-          return `
-            <div class="py-3 first:pt-0 last:pb-0 space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <p class="font-bold text-sm leading-tight">${mat.name}</p>
-                    ${badge}
-                  </div>
-                  <p class="text-[11px] text-slate-400 mt-0.5">Available: ${formatQty(mat.current_stock)} ${mat.unit}</p>
-                </div>
-                <button onclick="updateCartQty(${mat.id}, 0)" class="text-xs text-slate-400 hover:text-rose-500">Remove</button>
-              </div>
-
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1">
-                  <button type="button" onclick="updateCartQty(${mat.id}, ${item.quantity - 1})" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-sm hover:bg-slate-200">-</button>
-                  <input type="number" step="0.001" min="0.001" max="${mat.current_stock}" value="${item.quantity}" onchange="updateCartQty(${mat.id}, this.value)" class="w-16 text-center py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold" />
-                  <button type="button" onclick="updateCartQty(${mat.id}, ${item.quantity + 1})" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-sm hover:bg-slate-200">+</button>
-                  <span class="text-xs text-slate-500 ml-1">${mat.unit}</span>
-                </div>
-
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] text-slate-400">@</span>
-                  <input type="number" step="0.01" min="0" value="${item.unit_price}" onchange="updateCartPrice(${mat.id}, this.value)" title="Override unit price (ETB)" class="w-20 text-right py-1 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
-                </div>
-              </div>
-
-              <div class="text-right text-xs font-bold text-slate-700 dark:text-slate-200">
-                Line Subtotal: ${formatMoney(lineTotal)}
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-      renderCartTotals();
-    }
-
-    function renderCartTotals() {
-      let receiptSubtotal = 0;
-      let nonReceiptSubtotal = 0;
-      let receiptCount = 0;
-      let nonReceiptCount = 0;
-
-      cart.forEach(item => {
-        const mat = state.materials.find(m => m.id === item.material_id);
-        const line = item.quantity * item.unit_price;
-        if (mat && mat.purchasedWithReceipt) {
-          receiptSubtotal += line;
-          receiptCount++;
-        } else {
-          nonReceiptSubtotal += line;
-          nonReceiptCount++;
-        }
-      });
-
-      const subtotalExVat = receiptSubtotal + nonReceiptSubtotal;
-      const vatAmount = Number((receiptSubtotal * VAT_RATE).toFixed(2));
-      const grandTotal = Number((subtotalExVat + vatAmount).toFixed(2));
-
-      document.getElementById('pos-subtotal-ex-vat').textContent = formatMoney(subtotalExVat);
-      document.getElementById('pos-vat-amount').textContent = formatMoney(vatAmount);
-      document.getElementById('pos-grand-total').textContent = formatMoney(grandTotal);
-      const mobileTotal = document.getElementById('mobile-bar-total');
-      if (mobileTotal) mobileTotal.textContent = formatMoney(grandTotal);
-
-      const noticeEl = document.getElementById('pos-receipt-notice');
-      const submitLabel = document.getElementById('pos-submit-label');
-
-      if (cart.length === 0) {
-        noticeEl.classList.add('hidden');
-        submitLabel.textContent = 'Complete Sale';
-      } else if (receiptCount > 0 && nonReceiptCount === 0) {
-        noticeEl.className = 'p-2.5 rounded-xl text-xs border bg-indigo-50/80 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200';
-        noticeEl.textContent = 'ERCA Fiscal Receipt (15% VAT) will be generated upon checkout.';
-        submitLabel.textContent = 'Complete Sale & Issue ERCA Receipt';
-      } else if (receiptCount === 0 && nonReceiptCount > 0) {
-        noticeEl.className = 'p-2.5 rounded-xl text-xs border bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
-        noticeEl.textContent = 'Non-receipt inventory only — no ERCA fiscal receipt/invoice will be issued.';
-        submitLabel.textContent = 'Complete Sale (No Receipt)';
-      } else {
-        noticeEl.className = 'p-2.5 rounded-xl text-xs border bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200';
-        noticeEl.textContent = `Mixed Cart: ERCA Fiscal Receipt will be generated for the ${receiptCount} receipt-eligible item(s); ${nonReceiptCount} non-receipt item(s) will be logged separately without an invoice.`;
-        submitLabel.textContent = 'Complete Sale & Issue Partial ERCA Receipt';
-      }
-    }
-
-    function completeSale() {
+// ... existing code ...
+    async function completeSale() {
       if (cart.length === 0) {
         showToast('Add at least one material to the cart first.', 'error');
         return;
@@ -1363,6 +1266,7 @@
       }
 
       const nowIso = new Date().toISOString();
+      const activeUser = getActiveUser();
       let generatedFiscalSale = null;
 
       // 1. Process ERCA Receipt-Eligible Items (if any)
@@ -1407,7 +1311,9 @@
           fs_no: fsNo,
           has_fiscal_receipt: true,
           mixed_non_receipt_excluded: nonReceiptCartItems.length > 0,
-          cashier_name: CASHIER_NAME,
+          cashier_id: activeUser.id,
+          cashier_name: activeUser.full_name,
+          cashier_staff_id: activeUser.staff_id,
           customer_name: customerName || 'Walk-in Customer',
           customer_tin: customerTin || 'N/A',
           subtotal_ex_vat: Number(receiptSub.toFixed(2)),
@@ -1419,6 +1325,16 @@
           items: fiscalItems
         };
         state.sales.unshift(generatedFiscalSale);
+
+        if (isSupabaseLive && supabaseClient) {
+          await supabaseClient.rpc('create_pos_sale', {
+            p_sale: {
+              ...generatedFiscalSale,
+              cashier_id: typeof activeUser.id === 'string' ? activeUser.id : ''
+            },
+            p_items: fiscalItems
+          });
+        }
       }
 
       // 2. Process Non-Receipt Items Separately Without Fiscal Invoice (if any)
@@ -1452,13 +1368,15 @@
           };
         });
 
-        state.sales.unshift({
+        const nonReceiptSaleObj = {
           id: Date.now() + 50,
           receipt_no: 'NO-RECEIPT',
           fs_no: null,
           has_fiscal_receipt: false,
           mixed_non_receipt_excluded: false,
-          cashier_name: CASHIER_NAME,
+          cashier_id: activeUser.id,
+          cashier_name: activeUser.full_name,
+          cashier_staff_id: activeUser.staff_id,
           customer_name: customerName || 'Walk-in Customer',
           customer_tin: customerTin || 'N/A',
           subtotal_ex_vat: nonReceiptGrand,
@@ -1468,10 +1386,25 @@
           payment_status: posPaymentStatus,
           sold_at: nowIso,
           items: nrItems
-        });
+        };
+        state.sales.unshift(nonReceiptSaleObj);
+
+        if (isSupabaseLive && supabaseClient) {
+          await supabaseClient.rpc('create_pos_sale', {
+            p_sale: {
+              ...nonReceiptSaleObj,
+              cashier_id: typeof activeUser.id === 'string' ? activeUser.id : ''
+            },
+            p_items: nrItems
+          });
+        }
       }
 
-      saveState();
+      if (isSupabaseLive && supabaseClient) {
+        await loadSupabaseWorkspaceData();
+      } else {
+        saveState();
+      }
 
       // Reset cart & form
       cart = [];
@@ -1493,156 +1426,8 @@
         showToast('Sale recorded without receipt — non-receipt inventory');
       }
     }
-
-    function openReceiptModal(sale) {
-      if (!sale || !sale.has_fiscal_receipt) return;
-      document.getElementById('rcpt-fs-no').textContent = sale.fs_no || '00001428';
-      document.getElementById('rcpt-number').textContent = sale.receipt_no;
-      document.getElementById('rcpt-date').textContent = new Date(sale.sold_at).toLocaleString('en-GB', {
-        year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'
-      });
-      document.getElementById('rcpt-cashier').textContent = sale.cashier_name || CASHIER_NAME;
-      document.getElementById('rcpt-status').textContent = sale.payment_status;
-      document.getElementById('rcpt-customer').textContent = sale.customer_name || 'Walk-in Customer';
-      document.getElementById('rcpt-customer-tin').textContent = sale.customer_tin || 'N/A';
-
-      document.getElementById('rcpt-mixed-note').classList.toggle('hidden', !sale.mixed_non_receipt_excluded);
-
-      document.getElementById('rcpt-items').innerHTML = sale.items.map(it => `
-        <div class="grid grid-cols-12 gap-1 text-[11px] items-start">
-          <div class="col-span-6">
-            <p class="font-bold leading-tight">${it.name}</p>
-            <p class="text-[10px] text-slate-500">${it.spec ? `${it.spec} • ` : ''}@${formatMoney(it.unit_price)}/${it.unit}</p>
-          </div>
-          <div class="col-span-2 text-right font-semibold">${formatQty(it.quantity)} ${it.unit}</div>
-          <div class="col-span-4 text-right font-semibold">${formatMoney(it.line_total)}</div>
-        </div>
-      `).join('');
-
-      const subExVat = sale.subtotal_ex_vat !== undefined
-        ? sale.subtotal_ex_vat
-        : sale.items.reduce((s, it) => s + it.line_total, 0);
-      const vatVal = sale.vat_amount !== undefined
-        ? sale.vat_amount
-        : Number((subExVat * VAT_RATE).toFixed(2));
-
-      document.getElementById('rcpt-subtotal').textContent = formatMoney(subExVat);
-      document.getElementById('rcpt-vat').textContent = formatMoney(vatVal);
-      document.getElementById('rcpt-total').textContent = formatMoney(sale.total_amount);
-      document.getElementById('rcpt-paid').textContent = formatMoney(sale.amount_paid);
-
-      const bal = sale.total_amount - sale.amount_paid;
-      const balRow = document.getElementById('rcpt-balance-row');
-      if (bal > 0.01) {
-        balRow.classList.remove('hidden');
-        document.getElementById('rcpt-balance').textContent = formatMoney(bal);
-      } else {
-        balRow.classList.add('hidden');
-      }
-
-      openModal('modal-receipt');
-    }
-
-    // =========================================================================
-    // 5. INVENTORY CATALOG, ADD / EDIT MATERIAL, ADJUSTMENT & AUDIT TRAIL
-    // =========================================================================
-    function populateInventoryCategoryFilter() {
-      const select = document.getElementById('inv-category-filter');
-      const current = select.value;
-      const cats = ['All', ...new Set(state.materials.map(m => m.category))];
-      select.innerHTML = cats.map(c => `<option value="${c}">${c === 'All' ? 'All Categories' : c}</option>`).join('');
-      if (cats.includes(current)) select.value = current;
-    }
-
-    function renderInventoryTable() {
-      const q = (document.getElementById('inv-search').value || '').trim().toLowerCase();
-      const cat = document.getElementById('inv-category-filter').value;
-      const status = document.getElementById('inv-status-filter').value;
-
-      const filtered = state.materials.filter(m => {
-        const matchQ = !q || m.name.toLowerCase().includes(q) || m.sku.toLowerCase().includes(q) || (m.spec && m.spec.toLowerCase().includes(q));
-        const matchCat = cat === 'All' || m.category === cat;
-        const isOut = m.current_stock <= 0;
-        const isLow = m.current_stock <= m.reorder_level;
-        const matchStatus = status === 'all'
-          || (status === 'low' && isLow)
-          || (status === 'out' && isOut)
-          || (status === 'healthy' && !isLow);
-        return matchQ && matchCat && matchStatus;
-      });
-
-      const tbody = document.getElementById('inventory-table-body');
-      tbody.innerHTML = filtered.map(m => {
-        const isOut = m.current_stock <= 0;
-        const isLow = !isOut && m.current_stock <= m.reorder_level;
-        const statusPill = isOut
-          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">Out of Stock</span>`
-          : isLow
-          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">Low Stock</span>`
-          : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">In Stock</span>`;
-
-        const receiptPill = m.purchasedWithReceipt
-          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">With Receipt</span>`
-          : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">No Receipt</span>`;
-
-        return `
-          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-            <td class="py-3.5 px-4">
-              <div class="flex items-center gap-2">
-                <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${m.sku}</span>
-                <span class="font-bold">${m.name}</span>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${m.spec || '—'} • Reorder at ${formatQty(m.reorder_level)} ${m.unit}</p>
-            </td>
-            <td class="py-3.5 px-4 text-xs font-medium text-slate-600 dark:text-slate-300">${m.category}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap">${receiptPill}</td>
-            <td class="py-3.5 px-4 text-right font-mono text-xs">${formatMoney(m.cost_price)}</td>
-            <td class="py-3.5 px-4 text-right font-mono text-xs font-bold">${formatMoney(m.selling_price)}</td>
-            <td class="py-3.5 px-4 text-right font-mono font-bold whitespace-nowrap">
-              ${formatQty(m.current_stock)} <span class="text-xs font-normal text-slate-400">${m.unit}</span>
-            </td>
-            <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusPill}</td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
-              <button onclick="openEditMaterialModal(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Edit</button>
-              <button onclick="openAuditTrail(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">History</button>
-              <button onclick="openAdjustStockModal(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 transition">Adjust</button>
-              <button onclick="quickRestockMaterial(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-50 hover:bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300 transition">+ Stock</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function openAddMaterialModal() {
-      document.getElementById('form-add-material').reset();
-      document.getElementById('edit-mat-id').value = '';
-      document.getElementById('modal-material-title').textContent = 'Add New Construction Material';
-      document.getElementById('btn-save-material').textContent = 'Save Material';
-      document.getElementById('new-mat-receipt-eligible').value = 'true';
-      document.getElementById('new-mat-stock-wrapper').classList.remove('hidden');
-      openModal('modal-add-material');
-    }
-
-    function openEditMaterialModal(materialId) {
-      const mat = state.materials.find(m => m.id === materialId);
-      if (!mat) return;
-      document.getElementById('edit-mat-id').value = mat.id;
-      document.getElementById('modal-material-title').textContent = `Edit Material — ${mat.sku}`;
-      document.getElementById('btn-save-material').textContent = 'Update Material';
-      document.getElementById('new-mat-sku').value = mat.sku;
-      document.getElementById('new-mat-category').value = mat.category;
-      document.getElementById('new-mat-name').value = mat.name;
-      document.getElementById('new-mat-spec').value = mat.spec || '';
-      document.getElementById('new-mat-receipt-eligible').value = mat.purchasedWithReceipt ? 'true' : 'false';
-      document.getElementById('new-mat-unit').value = mat.unit;
-      document.getElementById('new-mat-cost').value = mat.cost_price;
-      document.getElementById('new-mat-price').value = mat.selling_price;
-      document.getElementById('new-mat-reorder').value = mat.reorder_level;
-      document.getElementById('new-mat-stock-wrapper').classList.add('hidden');
-      openModal('modal-add-material');
-    }
-
-    function handleSaveMaterial(e) {
+// ... existing code ...
+    async function handleSaveMaterial(e) {
       e.preventDefault();
       const editId = document.getElementById('edit-mat-id').value;
       const sku = document.getElementById('new-mat-sku').value.trim().toUpperCase();
@@ -1668,7 +1453,22 @@
         mat.selling_price = sellingPrice;
         mat.reorder_level = reorderLevel;
 
-        saveState();
+        if (isSupabaseLive && supabaseClient) {
+          await supabaseClient.from('materials').update({
+            sku: mat.sku,
+            category: mat.category,
+            name: mat.name,
+            spec: mat.spec,
+            purchased_with_receipt: mat.purchasedWithReceipt,
+            unit: mat.unit,
+            cost_price: mat.cost_price,
+            selling_price: mat.selling_price,
+            reorder_level: mat.reorder_level
+          }).eq('id', mat.id);
+          await loadSupabaseWorkspaceData();
+        } else {
+          saveState();
+        }
         closeModal('modal-add-material');
         renderAll();
         showToast(`Updated ${mat.name} (${mat.sku}).`);
@@ -1695,36 +1495,52 @@
         purchasedWithReceipt
       };
 
-      state.materials.push(newMat);
-      if (initStock > 0) {
-        state.movements.push({
-          id: Date.now() + 1,
-          material_id: newMat.id,
-          movement_type: 'stock_in',
-          quantity_delta: initStock,
-          reference_code: 'OPENING',
-          reason: `Initial opening stock (${purchasedWithReceipt ? 'With Receipt' : 'No Receipt'})`,
-          created_at: new Date().toISOString()
-        });
+      if (isSupabaseLive && supabaseClient) {
+        const { data: inserted } = await supabaseClient.from('materials').insert({
+          sku: newMat.sku,
+          name: newMat.name,
+          spec: newMat.spec,
+          category: newMat.category,
+          unit: newMat.unit,
+          cost_price: newMat.cost_price,
+          selling_price: newMat.selling_price,
+          reorder_level: newMat.reorder_level,
+          current_stock: newMat.current_stock,
+          purchased_with_receipt: newMat.purchasedWithReceipt
+        }).select().single();
+
+        if (inserted && initStock > 0) {
+          await supabaseClient.from('stock_movements').insert({
+            material_id: inserted.id,
+            movement_type: 'stock_in',
+            quantity_delta: initStock,
+            reference_code: 'OPENING',
+            reason: `Initial opening stock (${purchasedWithReceipt ? 'With Receipt' : 'No Receipt'})`
+          });
+        }
+        await loadSupabaseWorkspaceData();
+      } else {
+        state.materials.push(newMat);
+        if (initStock > 0) {
+          state.movements.push({
+            id: Date.now() + 1,
+            material_id: newMat.id,
+            movement_type: 'stock_in',
+            quantity_delta: initStock,
+            reference_code: 'OPENING',
+            reason: `Initial opening stock (${purchasedWithReceipt ? 'With Receipt' : 'No Receipt'})`,
+            created_at: new Date().toISOString()
+          });
+        }
+        saveState();
       }
 
-      saveState();
       closeModal('modal-add-material');
       renderAll();
       showToast(`Added ${newMat.name} (${newMat.sku}) to catalog.`);
     }
-
-    function openAdjustStockModal(materialId) {
-      const mat = state.materials.find(m => m.id === materialId);
-      if (!mat) return;
-      document.getElementById('adj-material-id').value = mat.id;
-      document.getElementById('adj-material-name').textContent = `${mat.sku} — ${mat.name}`;
-      document.getElementById('adj-current-stock').textContent = `Current Balance: ${formatQty(mat.current_stock)} ${mat.unit}`;
-      document.getElementById('adj-qty').value = '';
-      openModal('modal-adjust-stock');
-    }
-
-    function handleStockAdjustment(e) {
+// ... existing code ...
+    async function handleStockAdjustment(e) {
       e.preventDefault();
       const id = Number(document.getElementById('adj-material-id').value);
       const dir = Number(document.getElementById('adj-direction').value);
@@ -1741,146 +1557,37 @@
       }
 
       mat.current_stock = Number((mat.current_stock + delta).toFixed(3));
-      state.movements.push({
-        id: Date.now(),
-        material_id: mat.id,
-        movement_type: 'adjustment',
-        quantity_delta: delta,
-        reference_code: `ADJ-${String(state.movements.length + 1).padStart(3, '0')}`,
-        reason,
-        created_at: new Date().toISOString()
-      });
+      const refCode = `ADJ-${String(state.movements.length + 1).padStart(3, '0')}`;
 
-      saveState();
+      if (isSupabaseLive && supabaseClient) {
+        await supabaseClient.from('materials').update({ current_stock: mat.current_stock }).eq('id', mat.id);
+        await supabaseClient.from('stock_movements').insert({
+          material_id: mat.id,
+          movement_type: 'adjustment',
+          quantity_delta: delta,
+          reference_code: refCode,
+          reason
+        });
+        await loadSupabaseWorkspaceData();
+      } else {
+        state.movements.push({
+          id: Date.now(),
+          material_id: mat.id,
+          movement_type: 'adjustment',
+          quantity_delta: delta,
+          reference_code: refCode,
+          reason,
+          created_at: new Date().toISOString()
+        });
+        saveState();
+      }
+
       closeModal('modal-adjust-stock');
       renderAll();
       showToast(`Stock adjusted (${delta > 0 ? '+' : ''}${formatQty(delta)} ${mat.unit}) for ${mat.name}.`);
     }
-
-    function openAuditTrail(materialId) {
-      const mat = state.materials.find(m => m.id === materialId);
-      if (!mat) return;
-      document.getElementById('audit-title').textContent = `${mat.name} (${mat.sku})`;
-      document.getElementById('audit-subtitle').textContent = `Current Balance: ${formatQty(mat.current_stock)} ${mat.unit} • Reorder Level: ${formatQty(mat.reorder_level)} ${mat.unit}`;
-
-      const movs = state.movements
-        .filter(mv => mv.material_id === materialId)
-        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-      const list = document.getElementById('audit-list');
-      if (movs.length === 0) {
-        list.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">No movements recorded yet.</p>`;
-      } else {
-        list.innerHTML = movs.map(mv => {
-          const isPos = mv.quantity_delta > 0;
-          return `
-            <div class="py-3 flex items-center justify-between gap-4">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${mv.movement_type.replace('_', ' ')}</span>
-                  <span class="font-mono text-xs text-slate-500">${mv.reference_code || ''}</span>
-                </div>
-                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${mv.reason || '—'}</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">${new Date(mv.created_at).toLocaleString()}</p>
-              </div>
-              <span class="font-mono text-sm font-extrabold ${isPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-                ${isPos ? '+' : ''}${formatQty(mv.quantity_delta)} ${mat.unit}
-              </span>
-            </div>
-          `;
-        }).join('');
-      }
-      openModal('modal-audit-trail');
-    }
-
-    // =========================================================================
-    // 6. STOCK IN (BATCH SUPPLIER RESTOCK)
-    // =========================================================================
-    function quickRestockMaterial(materialId) {
-      const mat = state.materials.find(m => m.id === materialId);
-      if (!mat) return;
-      const suggestedQty = Math.max(10, (mat.reorder_level * 2) - mat.current_stock);
-      stockInRows = [{ material_id: mat.id, quantity: suggestedQty, unit_cost: mat.cost_price }];
-      switchTab('stockin');
-    }
-
-    function addStockInRow(materialId = null) {
-      const defaultMat = materialId ? state.materials.find(m => m.id === materialId) : state.materials[0];
-      stockInRows.push({
-        material_id: defaultMat.id,
-        quantity: 10,
-        unit_cost: defaultMat.cost_price
-      });
-      renderStockInRows();
-    }
-
-    function removeStockInRow(index) {
-      stockInRows.splice(index, 1);
-      if (stockInRows.length === 0) addStockInRow();
-      else renderStockInRows();
-    }
-
-    function updateStockInRow(index, field, value) {
-      const row = stockInRows[index];
-      if (!row) return;
-      if (field === 'material_id') {
-        row.material_id = Number(value);
-        const mat = state.materials.find(m => m.id === row.material_id);
-        if (mat) row.unit_cost = mat.cost_price;
-      } else if (field === 'quantity') {
-        row.quantity = parseFloat(value) || 0;
-      } else if (field === 'unit_cost') {
-        row.unit_cost = parseFloat(value) || 0;
-      }
-      renderStockInRows();
-    }
-
-    function renderStockInRows() {
-      const container = document.getElementById('stockin-rows-container');
-      container.innerHTML = stockInRows.map((row, idx) => {
-        const mat = state.materials.find(m => m.id === row.material_id) || state.materials[0];
-        const costChanged = Math.abs(row.unit_cost - mat.cost_price) > 0.01;
-
-        return `
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div class="sm:col-span-5">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Material</label>
-              <select onchange="updateStockInRow(${idx}, 'material_id', this.value)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                ${state.materials.map(m => `<option value="${m.id}" ${m.id === row.material_id ? 'selected' : ''}>${m.sku} — ${m.name} (${formatQty(m.current_stock)} ${m.unit})</option>`).join('')}
-              </select>
-            </div>
-
-            <div class="sm:col-span-3">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Qty Added (${mat.unit})</label>
-              <input type="number" step="0.001" min="0.001" value="${row.quantity}" onchange="updateStockInRow(${idx}, 'quantity', this.value)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold" />
-            </div>
-
-            <div class="sm:col-span-3">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">
-                Unit Cost (ETB) ${costChanged ? '<span class="text-amber-600 font-bold">• Updated</span>' : ''}
-              </label>
-              <input type="number" step="0.01" min="0" value="${row.unit_cost}" onchange="updateStockInRow(${idx}, 'unit_cost', this.value)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
-            </div>
-
-            <div class="sm:col-span-1 flex justify-end">
-              <button type="button" onclick="removeStockInRow(${idx})" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10" title="Remove row">✕</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const totalCost = stockInRows.reduce((sum, r) => sum + (r.quantity * r.unit_cost), 0);
-      document.getElementById('stockin-total-cost').textContent = formatMoney(totalCost);
-    }
-
-    function resetStockInForm() {
-      document.getElementById('stockin-ref').value = '';
-      document.getElementById('stockin-supplier').value = '';
-      stockInRows = [];
-      addStockInRow();
-    }
-
-    function submitStockIn() {
+// ... existing code ...
+    async function submitStockIn() {
       const ref = document.getElementById('stockin-ref').value.trim() || `INV-${Date.now().toString().slice(-5)}`;
       const supplier = document.getElementById('stockin-supplier').value.trim();
 
@@ -1891,118 +1598,254 @@
       }
 
       const nowIso = new Date().toISOString();
-      validRows.forEach((row, i) => {
+      for (let i = 0; i < validRows.length; i++) {
+        const row = validRows[i];
         const mat = state.materials.find(m => m.id === row.material_id);
-        if (!mat) return;
+        if (!mat) continue;
         mat.current_stock = Number((mat.current_stock + row.quantity).toFixed(3));
         if (row.unit_cost > 0) mat.cost_price = row.unit_cost;
 
-        state.movements.push({
-          id: Date.now() + i,
-          material_id: mat.id,
-          movement_type: 'stock_in',
-          quantity_delta: row.quantity,
-          reference_code: ref,
-          reason: supplier ? `Restock from ${supplier}` : 'Supplier restock',
-          created_at: nowIso
-        });
-      });
+        if (isSupabaseLive && supabaseClient) {
+          await supabaseClient.from('materials').update({
+            current_stock: mat.current_stock,
+            cost_price: mat.cost_price
+          }).eq('id', mat.id);
+          await supabaseClient.from('stock_movements').insert({
+            material_id: mat.id,
+            movement_type: 'stock_in',
+            quantity_delta: row.quantity,
+            reference_code: ref,
+            reason: supplier ? `Restock from ${supplier}` : 'Supplier restock'
+          });
+        } else {
+          state.movements.push({
+            id: Date.now() + i,
+            material_id: mat.id,
+            movement_type: 'stock_in',
+            quantity_delta: row.quantity,
+            reference_code: ref,
+            reason: supplier ? `Restock from ${supplier}` : 'Supplier restock',
+            created_at: nowIso
+          });
+        }
+      }
 
-      saveState();
+      if (isSupabaseLive && supabaseClient) {
+        await loadSupabaseWorkspaceData();
+      } else {
+        saveState();
+      }
       resetStockInForm();
       renderAll();
       showToast(`Recorded stock-in for ${validRows.length} item(s) under ${ref}.`);
       switchTab('dashboard');
     }
-
-    // =========================================================================
-    // 7. SALES & CONTRACTOR CREDIT LEDGER
-    // =========================================================================
-    function setSalesFilter(filter) {
-      salesFilter = filter;
-      renderSalesLedger();
-    }
-
-    function renderSalesLedger() {
-      ['all', 'paid', 'partial', 'unpaid'].forEach(f => {
-        const btn = document.getElementById(`sales-filter-${f}`);
-        btn.className = f === salesFilter
-          ? 'sales-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-900 text-white dark:bg-orange-600'
-          : 'sales-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
-      });
-
-      const filtered = state.sales.filter(s => salesFilter === 'all' || s.payment_status === salesFilter);
-      const container = document.getElementById('sales-list-container');
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="col-span-full p-10 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-sm text-slate-500">No sales found in this filter.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(sale => {
-        const balance = sale.total_amount - sale.amount_paid;
-        const badgeCls = sale.payment_status === 'paid'
-          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
-          : sale.payment_status === 'partial'
-          ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-          : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300';
-
-        const isFiscal = Boolean(sale.has_fiscal_receipt);
-        const refLabel = isFiscal ? `FS No. ${sale.fs_no} (${sale.receipt_no})` : 'No Receipt';
-
-        return `
-          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2">
-                  <span class="font-mono text-xs font-bold ${isFiscal ? 'text-orange-600 dark:text-orange-400' : 'text-slate-500 dark:text-slate-400'}">${refLabel}</span>
-                  ${!isFiscal ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">Non-Receipt</span>` : ''}
-                </div>
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase ${badgeCls}">${sale.payment_status}</span>
-              </div>
-              <h3 class="font-bold text-base mt-1">${sale.customer_name}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">TIN: <span class="font-mono">${sale.customer_tin || 'N/A'}</span> • ${new Date(sale.sold_at).toLocaleString()}</p>
-
-              <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
-                ${sale.items.map(it => `
-                  <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                    <span>${formatQty(it.quantity)} ${it.unit} × ${it.name}</span>
-                    <span class="font-mono">${formatMoney(it.line_total)}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
-              <div>
-                <p class="text-xs text-slate-500">Total${isFiscal ? ' (Incl. 15% VAT)' : ''}: <strong class="text-slate-900 dark:text-white">${formatMoney(sale.total_amount)}</strong></p>
-                ${balance > 0.01 ? `<p class="text-xs font-bold text-rose-600 dark:text-rose-400">Balance Due: ${formatMoney(balance)}</p>` : ''}
-              </div>
-              <div class="flex items-center gap-2">
-                ${isFiscal
-                  ? `<button onclick='openReceiptModal(${JSON.stringify(sale).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold transition">ERCA Receipt</button>`
-                  : `<span class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-[11px] font-semibold text-slate-400">No Receipt</span>`
-                }
-                ${balance > 0.01 ? `<button onclick="settleSaleBalance(${sale.id})" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Settle Balance</button>` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function settleSaleBalance(saleId) {
+// ... existing code ...
+    async function settleSaleBalance(saleId) {
       const sale = state.sales.find(s => s.id === saleId);
       if (!sale) return;
       sale.amount_paid = sale.total_amount;
       sale.payment_status = 'paid';
-      saveState();
+      if (isSupabaseLive && supabaseClient) {
+        await supabaseClient.from('sales').update({
+          amount_paid: sale.total_amount,
+          payment_status: 'paid'
+        }).eq('id', sale.id);
+        await loadSupabaseWorkspaceData();
+      } else {
+        saveState();
+      }
       renderAll();
       showToast(`Balance settled for ${sale.has_fiscal_receipt ? `FS-${sale.fs_no}` : 'non-receipt sale'}.`);
     }
 
     // =========================================================================
-    // 8. RESET DEMO & BOOTSTRAP
+    // 8. USER MANAGEMENT (ADMIN ONLY)
+    // =========================================================================
+    function renderUsersTable() {
+      const tbody = document.getElementById('users-table-body');
+      if (!tbody) return;
+      const activeUser = getActiveUser();
+      tbody.innerHTML = state.users.map(u => {
+        const isCurrent = activeUser && u.id === activeUser.id;
+        const needsSetup = Boolean(u.must_change_password);
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${u.staff_id}</span>
+                <span class="font-bold">${u.full_name}</span>
+                ${isCurrent ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">You</span>` : ''}
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-xs">
+              <p class="font-semibold text-slate-700 dark:text-slate-200">${u.email || '—'}</p>
+              <p class="font-mono text-slate-400">${u.phone || '—'}</p>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${getRoleBadgeClass(u.role)}">${getRoleLabel(u.role)}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap space-x-1">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${u.is_active !== false ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'}">
+                ${u.is_active !== false ? 'Active' : 'Inactive'}
+              </span>
+              ${needsSetup ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">First-Time Pending</span>` : ''}
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+              <button onclick='openEditUserModal(${JSON.stringify(u.id)})' class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Edit</button>
+              <button onclick='toggleUserStatus(${JSON.stringify(u.id)})' class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">${u.is_active !== false ? 'Deactivate' : 'Activate'}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAddUserModal() {
+      document.getElementById('form-user').reset();
+      document.getElementById('edit-user-id').value = '';
+      document.getElementById('modal-user-title').textContent = 'Add Branch User';
+      document.getElementById('user-role').value = 'cashier';
+      document.getElementById('user-active').value = 'true';
+      document.getElementById('user-temp-pass-group').classList.remove('hidden');
+      document.getElementById('user-temp-password').required = true;
+      openModal('modal-user');
+    }
+
+    function openEditUserModal(userId) {
+      const u = state.users.find(item => item.id === userId);
+      if (!u) return;
+      document.getElementById('edit-user-id').value = u.id;
+      document.getElementById('modal-user-title').textContent = `Edit User — ${u.staff_id}`;
+      document.getElementById('user-full-name').value = u.full_name;
+      document.getElementById('user-staff-id').value = u.staff_id;
+      document.getElementById('user-email').value = u.email || '';
+      document.getElementById('user-phone').value = u.phone || '';
+      document.getElementById('user-role').value = u.role;
+      document.getElementById('user-active').value = u.is_active !== false ? 'true' : 'false';
+      document.getElementById('user-temp-pass-group').classList.add('hidden');
+      document.getElementById('user-temp-password').required = false;
+      openModal('modal-user');
+    }
+
+    async function handleSaveUser(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-user-id').value;
+      const fullName = document.getElementById('user-full-name').value.trim();
+      const staffId = document.getElementById('user-staff-id').value.trim().toUpperCase();
+      const email = document.getElementById('user-email').value.trim().toLowerCase();
+      const phone = document.getElementById('user-phone').value.trim();
+      const tempPassword = document.getElementById('user-temp-password').value.trim();
+      const role = document.getElementById('user-role').value;
+      const isActive = document.getElementById('user-active').value === 'true';
+
+      if (editId) {
+        const u = state.users.find(item => String(item.id) === String(editId));
+        if (!u) return;
+        if (state.users.some(item => item.staff_id === staffId && String(item.id) !== String(u.id))) {
+          showToast(`Staff ID ${staffId} is already in use.`, 'error');
+          return;
+        }
+        u.full_name = fullName;
+        u.staff_id = staffId;
+        u.email = email;
+        u.phone = phone;
+        u.role = role;
+        u.is_active = isActive;
+
+        if (isSupabaseLive && supabaseClient) {
+          await supabaseClient.from('profiles').update({
+            full_name: fullName,
+            staff_id: staffId,
+            email,
+            phone,
+            role,
+            is_active: isActive
+          }).eq('id', u.id);
+          await loadSupabaseWorkspaceData();
+        } else {
+          saveState();
+        }
+        closeModal('modal-user');
+        applyRBAC();
+        renderAll();
+        showToast(`Updated user ${u.full_name} (${getRoleLabel(u.role)}).`);
+        return;
+      }
+
+      if (state.users.some(item => item.staff_id === staffId || (item.email || '').toLowerCase() === email)) {
+        showToast(`Staff ID ${staffId} or email ${email} already exists.`, 'error');
+        return;
+      }
+
+      if (isSupabaseLive && supabaseClient) {
+        try {
+          // Create user in Supabase Auth (or invite via email) + insert profile with must_change_password = true
+          const { data: signUpData, error: signUpErr } = await supabaseClient.auth.signUp({
+            email,
+            password: tempPassword || 'Temp@2026',
+            options: { data: { full_name: fullName, staff_id: staffId, role } }
+          });
+          if (signUpErr) throw signUpErr;
+          if (signUpData.user) {
+            await supabaseClient.from('profiles').insert({
+              id: signUpData.user.id,
+              staff_id: staffId,
+              full_name: fullName,
+              email,
+              phone,
+              role,
+              is_active: isActive,
+              must_change_password: true
+            });
+          }
+          await loadSupabaseWorkspaceData();
+        } catch (err) {
+          showToast(err.message || 'Could not create Supabase user.', 'error');
+          return;
+        }
+      } else {
+        const newUser = {
+          id: Date.now(),
+          staff_id: staffId,
+          full_name: fullName,
+          email,
+          password: tempPassword || 'Temp@2026',
+          phone,
+          role,
+          is_active: isActive,
+          must_change_password: true
+        };
+        state.users.push(newUser);
+        saveState();
+      }
+
+      closeModal('modal-user');
+      applyRBAC();
+      renderUsersTable();
+      showToast(`Added ${fullName} (${email}). They will create a new password on first login.`);
+    }
+
+    async function toggleUserStatus(userId) {
+      const u = state.users.find(item => item.id === userId);
+      if (!u) return;
+      const nextActive = u.is_active === false;
+      if (!nextActive && state.users.filter(item => item.is_active !== false).length <= 1) {
+        showToast('At least one active user must remain in the branch.', 'error');
+        return;
+      }
+      u.is_active = nextActive;
+      if (isSupabaseLive && supabaseClient) {
+        await supabaseClient.from('profiles').update({ is_active: nextActive }).eq('id', u.id);
+        await loadSupabaseWorkspaceData();
+      } else {
+        saveState();
+      }
+      renderAll();
+      showToast(`${u.full_name} marked as ${nextActive ? 'Active' : 'Inactive'}.`);
+    }
+
+    // =========================================================================
+    // 9. RESET DEMO & BOOTSTRAP
     // =========================================================================
     function openResetConfirm() { openModal('modal-reset'); }
 
@@ -2010,6 +1853,7 @@
       state = buildDefaultState();
       cart = [];
       stockInRows = [];
+      salesCashierFilter = 'all';
       saveState();
       closeModal('modal-reset');
       renderAll();
@@ -2017,16 +1861,60 @@
     }
 
     function renderAll() {
+      applyRBAC();
       renderDashboard();
       if (activeTab === 'pos') { renderPOSCategories(); renderPOSMaterials(); renderCart(); }
       if (activeTab === 'inventory') { populateInventoryCategoryFilter(); renderInventoryTable(); }
       if (activeTab === 'stockin') { renderStockInRows(); }
-      if (activeTab === 'sales') { renderSalesLedger(); }
+      if (activeTab === 'sales') { populateSalesCashierFilter(); renderSalesLedger(); }
+      if (activeTab === 'users') { renderUsersTable(); }
     }
 
-    // Initialize App on Load
-    setPaymentStatus('paid');
-    switchTab('dashboard');
+    // Initialize App & Check Existing Auth Session on Load
+    (async function bootstrapApp() {
+      setPaymentStatus('paid');
+      initSupabaseClient();
+      attachSupabaseAuthListener();
+
+      if (isSupabaseLive && supabaseClient) {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) {
+          const profile = await fetchSupabaseProfile(session.user.id, session.user.email);
+          if (profile && profile.is_active !== false) {
+            await loadSupabaseWorkspaceData();
+            if (profile.must_change_password) {
+              currentSessionUser = profile;
+              showAuthGateway('recovery');
+              return;
+            }
+            enterAuthenticatedApp(profile);
+            return;
+          }
+        }
+        showAuthGateway('login');
+        return;
+      }
+
+      // Check Sandbox session
+      try {
+        const rawSession = localStorage.getItem(SESSION_KEY);
+        if (rawSession) {
+          const parsed = JSON.parse(rawSession);
+          const found = state.users.find(u => u.id === parsed.userId && u.is_active !== false);
+          if (found) {
+            if (found.must_change_password) {
+              currentSessionUser = found;
+              showAuthGateway('recovery');
+              return;
+            }
+            enterAuthenticatedApp(found);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      showAuthGateway('login');
+    })();
   </script>
 </body>
 </html>
