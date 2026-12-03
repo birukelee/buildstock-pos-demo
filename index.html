@@ -529,6 +529,31 @@
       updateDbStatusUI();
     }
 
+    function updateDbStatusUI() {
+      const authPill = document.getElementById('auth-mode-pill');
+      const quickBox = document.getElementById('sandbox-quick-logins');
+      const headerDot = document.getElementById('header-db-dot');
+      const headerLabel = document.getElementById('header-db-label');
+
+      if (isSupabaseLive) {
+        if (authPill) {
+          authPill.textContent = 'Supabase Live DB';
+          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300';
+        }
+        if (quickBox) quickBox.classList.add('hidden');
+        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (headerLabel) headerLabel.textContent = 'Supabase Live';
+      } else {
+        if (authPill) {
+          authPill.textContent = 'Local Sandbox Mode';
+          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300';
+        }
+        if (quickBox) quickBox.classList.remove('hidden');
+        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        if (headerLabel) headerLabel.textContent = 'Sandbox DB';
+      }
+    }
+
     // Method 3: Direct programmatic/console connector -> connectSupabase(url, anonKey)
     async function connectSupabaseDirect(url, anonKey) {
       const cleanUrl = (url || '').trim();
@@ -1912,14 +1937,27 @@
         const btn = document.getElementById(id);
         if (btn) btn.addEventListener('click', openSupabaseConfigModal);
       });
-            if (profile.must_change_password) {
-              currentSessionUser = profile;
-              showAuthGateway('recovery');
+
+      // Check existing Supabase session if live
+      if (isSupabaseLive && supabaseClient) {
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          const sessionUser = data?.session?.user;
+          if (sessionUser) {
+            const profile = await fetchSupabaseProfile(sessionUser.id, sessionUser.email || '');
+            if (profile && profile.is_active !== false) {
+              await loadSupabaseWorkspaceData();
+              if (profile.must_change_password) {
+                currentSessionUser = profile;
+                showAuthGateway('recovery');
+                return;
+              }
+              enterAuthenticatedApp(profile);
               return;
             }
-            enterAuthenticatedApp(profile);
-            return;
           }
+        } catch (err) {
+          console.error('Supabase session check error:', err);
         }
         showAuthGateway('login');
         return;
