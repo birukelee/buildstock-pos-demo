@@ -2513,6 +2513,138 @@
 
     async function submitStockIn(e) {
       e.preventDefault();
+      if (currentSessionUser?.role !== 'admin') return;
+
+      const ref = document.getElementById('stockin-ref').value.trim();
+      const rowEls = document.querySelectorAll('#stockin-rows > div');
+      const items = [];
+
+      rowEls.forEach((row) => {
+        const matId = Number(row.querySelector('.stockin-mat')?.value);
+        const qty = parseFloat(row.querySelector('.stockin-qty')?.value || '0');
+        if (matId && qty > 0) {
+          items.push({ material_id: matId, qty });
+        }
+      });
+
+      if (items.length === 0) {
+        showToast('Enter at least one valid quantity.');
+        return;
+      }
+
+      if (isSupabaseLive && supabaseClient) {
+        for (const it of items) {
+          const mat = state.materials.find((m) => m.id === it.material_id);
+          if (!mat) continue;
+          const newStock = Number((Number(mat.current_stock || 0) + it.qty).toFixed(3));
+          const { error } = await supabaseClient
+            .from('materials')
+            .update({ current_stock: newStock })
+            .eq('id', it.material_id);
+          if (error) {
+            showToast(error.message || 'Failed to update stock.');
+            return;
+          }
+          await supabaseClient.from('stock_movements').insert([
+            {
+              material_id: it.material_id,
+              movement_type: 'stock_in',
+              quantity_delta: it.qty,
+              reference_code: ref,
+              reason: 'Supplier batch stock-in',
+            },
+          ]);
+        }
+        await refreshAllData();
+      } else {
+        items.forEach((it) => {
+          const mat = state.materials.find((m) => m.id === it.material_id);
+          if (mat) {
+            mat.current_stock = Number((Number(mat.current_stock || 0) + it.qty).toFixed(3));
+          }
+          state.movements.unshift({
+            id: Date.now() + Math.random(),
+            material_id: it.material_id,
+            movement_type: 'stock_in',
+            quantity_delta: it.qty,
+            reference_code: ref,
+            reason: 'Supplier batch stock-in',
+            created_at: new Date().toISOString(),
+          });
+        });
+        saveSandboxState();
+        await refreshAllData();
+      }
+
+      closeModal('modal-stockin');
+      showToast('Batch stock-in posted.');
+    }
+
+    function openAdjustModal(matId) {
+      if (currentSessionUser?.role !== 'admin') return;
+      const mat = state.materials.find((m) => m.id === matId);
+      if (!mat) return;
+      document.getElementById('adj-mat-id').value = mat.id;
+      document.getElementById('adj-mat-label').textContent = `${mat.name} (Current: ${mat.current_stock} ${mat.unit})`;
+      document.getElementById('adj-delta').value = '';
+      document.getElementById('adj-reason').value = '';
+      openModal('modal-adjust');
+    }
+
+    async function submitStockAdjustment(e) {
+      e.preventDefault();
+      if (currentSessionUser?.role !== 'admin') return;
+
+      const matId = Number(document.getElementById('adj-mat-id').value);
+      const delta = parseFloat(document.getElementById('adj-delta').value || '0');
+      const reason = document.getElementById('adj-reason').value.trim();
+      const mat = state.materials.find((m) => m.id === matId);
+
+      if (!mat || isNaN(delta) || delta === 0) {
+        showToast('Enter a non-zero quantity adjustment.');
+        return;
+      }
+
+      const newStock = Number(Math.max(0, Number(mat.current_stock || 0) + delta).toFixed(3));
+
+      if (isSupabaseLive && supabaseClient) {
+        const { error } = await supabaseClient
+          .from('materials')
+          .update({ current_stock: newStock })
+          .eq('id', matId);
+        if (error) {
+          showToast(error.message || 'Adjustment failed.');
+          return;
+        }
+        await supabaseClient.from('stock_movements').insert([
+          {
+            material_id: matId,
+            movement_type: 'adjustment',
+            quantity_delta: delta,
+            reference_code: 'ADJ-MANUAL',
+            reason,
+          },
+        ]);
+        await refreshAllData();
+      } else {
+        mat.current_stock = newStock;
+        state.movements.unshift({
+          id: Date.now() + Math.random(),
+          material_id: matId,
+          movement_type: 'adjustment',
+          quantity_delta: delta,
+          reference_code: 'ADJ-MANUAL',
+          reason,
+          created_at: new Date().toISOString(),
+        });
+        saveSandboxState();
+        await refreshAllData();
+      }
+
+      closeModal('modal-adjust');
+      showToast('Stock adjusted.');
+    }
+
     function getFilteredSalesRows() {
       const role = currentSessionUser?.role || 'cashier';
       const cashierFilterEl = document.getElementById('sales-cashier-filter');
