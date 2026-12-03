@@ -1416,14 +1416,30 @@
             return;
           }
           const authUser = data.user;
-          const { data: profile, error: profErr } = await supabaseClient
+          let { data: profile, error: profErr } = await supabaseClient
             .from('profiles')
             .select('*')
             .eq('id', authUser.id)
-            .single();
+            .maybeSingle();
 
-          if (profErr || !profile) {
-            showLoginError('Authenticated, but no profile row was found in public.profiles for this user.');
+          // Fallback: match by email if created manually in Auth with a different UUID
+          if (!profile && authUser.email) {
+            const { data: emailProfile } = await supabaseClient
+              .from('profiles')
+              .select('*')
+              .ilike('email', authUser.email)
+              .maybeSingle();
+            if (emailProfile) {
+              profile = emailProfile;
+            }
+          }
+
+          if (profErr && !profile) {
+            showLoginError(`Profile lookup error: ${profErr.message}`);
+            return;
+          }
+          if (!profile) {
+            showLoginError(`Authenticated (${authUser.email}), but no matching row was found in public.profiles. Run the profile sync SQL in Supabase.`);
             return;
           }
           if (profile.is_active === false) {
