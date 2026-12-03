@@ -27,7 +27,7 @@
 
       <div class="flex items-center gap-2">
         <span id="auth-mode-pill" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Local Sandbox Mode</span>
-        <button onclick="openSupabaseConfigModal()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-orange-500 transition flex items-center gap-1.5">
+        <button id="btn-auth-supabase-cfg" type="button" onclick="window.openSupabaseConfigModal && window.openSupabaseConfigModal()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-orange-500 transition flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
           Supabase Config
         </button>
@@ -199,7 +199,7 @@
           </div>
 
           <!-- Supabase Config Button (Admin Only) -->
-          <button data-roles="admin" onclick="openSupabaseConfigModal()" title="Configure Supabase Connection & SQL" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <button id="btn-header-supabase-cfg" type="button" data-roles="admin" onclick="window.openSupabaseConfigModal && window.openSupabaseConfigModal()" title="Configure Supabase Connection & SQL" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
             <span id="header-db-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span id="header-db-label">Sandbox DB</span>
           </button>
@@ -402,7 +402,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 7: SUPABASE CONNECTION & SQL SCHEMA SETUP                       -->
   <!-- ===================================================================== -->
-  <div id="modal-supabase-config" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <div id="modal-supabase-config" class="fixed inset-0 z-[100] hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full shadow-2xl overflow-hidden my-auto">
       <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
@@ -446,10 +446,13 @@
 
   <script>
     // =========================================================================
-    // 0. SUPABASE CLIENT & CONFIGURATION (OPTIONAL HARDCODED OR UI CONFIG)
+    // 0. SUPABASE CLIENT & CONFIGURATION (DIRECT CODE, URL QUERY, OR MODAL)
     // =========================================================================
-    const DEFAULT_SUPABASE_URL = '';      // Optional: paste your https://xxx.supabase.co here
-    const DEFAULT_SUPABASE_ANON_KEY = ''; // Optional: paste your Supabase anon public key here
+    // Method 1 (Easiest for Vercel): Paste your Supabase Project URL & Anon Key below
+    // Example URL: const DEFAULT_SUPABASE_URL = 'https://xyzcompany.supabase.co';
+    // Example Key: const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...';
+    const DEFAULT_SUPABASE_URL = 'https://tgureyzttcjaggftlryv.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_Ptl6uNIZShhmdaCXZ7JxDg_loP4SoCH';
     const SUPABASE_CFG_KEY = 'shikokeb_supabase_cfg_v1';
 
     let supabaseClient = null;
@@ -460,16 +463,39 @@
     // Safe modal helpers defined early so auth screen buttons always work
     function openModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
+      if (el) {
+        el.classList.remove('hidden');
+        el.style.display = 'flex';
+      }
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
+      if (el) {
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      }
     }
 
     window.openModal = openModal;
     window.closeModal = closeModal;
+
+    // Method 2: Support ?sb_url=...&sb_key=... in the browser URL
+    function applyUrlQuerySupabaseConfig() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qUrl = (params.get('sb_url') || '').trim();
+        const qKey = (params.get('sb_key') || '').trim();
+        if (qUrl && qKey) {
+          localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url: qUrl, anonKey: qKey }));
+          // Clean query string from address bar so keys aren't lingered in URL
+          const cleanUrl = window.location.origin + window.location.pathname + window.location.hash;
+          window.history.replaceState({}, document.title, cleanUrl);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
 
     function getStoredSupabaseConfig() {
       try {
@@ -480,14 +506,14 @@
         }
       } catch (e) {}
       if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_ANON_KEY) {
-        return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY };
+        return { url: DEFAULT_SUPABASE_URL.trim(), anonKey: DEFAULT_SUPABASE_ANON_KEY.trim() };
       }
       return { url: '', anonKey: '' };
     }
 
     function initSupabaseClient() {
       const cfg = getStoredSupabaseConfig();
-      if (cfg.url && cfg.anonKey && window.supabase) {
+      if (cfg.url && cfg.anonKey && window.supabase && typeof window.supabase.createClient === 'function') {
         try {
           supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
           isSupabaseLive = true;
@@ -503,31 +529,25 @@
       updateDbStatusUI();
     }
 
-    function updateDbStatusUI() {
-      const authPill = document.getElementById('auth-mode-pill');
-      const quickBox = document.getElementById('sandbox-quick-logins');
-      const headerDot = document.getElementById('header-db-dot');
-      const headerLabel = document.getElementById('header-db-label');
-
-      if (isSupabaseLive) {
-        if (authPill) {
-          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300';
-          authPill.textContent = 'Supabase Live DB';
-        }
-        if (quickBox) quickBox.classList.add('hidden');
-        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        if (headerLabel) headerLabel.textContent = 'Supabase Live';
-      } else {
-        if (authPill) {
-          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300';
-          authPill.textContent = 'Local Sandbox Mode';
-        }
-        if (quickBox) quickBox.classList.remove('hidden');
-        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        if (headerLabel) headerLabel.textContent = 'Sandbox DB';
+    // Method 3: Direct programmatic/console connector -> connectSupabase(url, anonKey)
+    async function connectSupabaseDirect(url, anonKey) {
+      const cleanUrl = (url || '').trim();
+      const cleanKey = (anonKey || '').trim();
+      if (!cleanUrl || !cleanKey) {
+        console.error('Usage: connectSupabase("https://xxx.supabase.co", "your-anon-key")');
+        return false;
       }
+      localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url: cleanUrl, anonKey: cleanKey }));
+      initSupabaseClient();
+      attachSupabaseAuthListener();
+      closeModal('modal-supabase-config');
+      currentSessionUser = null;
+      showAuthGateway('login');
+      showToast('Connected to Supabase! Sign in with your Supabase staff account.');
+      return true;
     }
 
+    window.connectSupabase = connectSupabaseDirect;
     function openSupabaseConfigModal() {
       const cfg = getStoredSupabaseConfig();
       const urlEl = document.getElementById('cfg-supabase-url');
@@ -545,13 +565,7 @@
         showToast('Enter both Supabase Project URL and Anon Key, or click "Use Local Sandbox".', 'error');
         return;
       }
-      localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url, anonKey }));
-      initSupabaseClient();
-      attachSupabaseAuthListener();
-      closeModal('modal-supabase-config');
-      currentSessionUser = null;
-      showAuthGateway('login');
-      showToast('Connected to Supabase! Please sign in with your Supabase staff account.');
+      await connectSupabaseDirect(url, anonKey);
     }
 
     function disconnectSupabase() {
@@ -1889,15 +1903,15 @@
     // Initialize App & Check Existing Auth Session on Load
     (async function bootstrapApp() {
       setPaymentStatus('paid');
+      applyUrlQuerySupabaseConfig();
       initSupabaseClient();
       attachSupabaseAuthListener();
 
-      if (isSupabaseLive && supabaseClient) {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session?.user) {
-          const profile = await fetchSupabaseProfile(session.user.id, session.user.email);
-          if (profile && profile.is_active !== false) {
-            await loadSupabaseWorkspaceData();
+      // Bind config buttons explicitly in case inline onclick is blocked
+      ['btn-auth-supabase-cfg', 'btn-header-supabase-cfg'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.addEventListener('click', openSupabaseConfigModal);
+      });
             if (profile.must_change_password) {
               currentSessionUser = profile;
               showAuthGateway('recovery');
