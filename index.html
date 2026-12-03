@@ -1493,7 +1493,7 @@
           }
           if (profile.is_active === false) {
             await supabaseClient.auth.signOut();
-            showLoginError('This account is deactivated. Contact the Arbaminch Admin.');
+            showLoginError('This account is disabled. Contact the Shop Manager or Admin.');
             return;
           }
           if (profile.must_change_password) {
@@ -1592,6 +1592,13 @@
             .eq('id', data.user.id)
             .single();
 
+          if (!profile || profile.is_active === false) {
+            await supabaseClient.auth.signOut();
+            errBox.textContent = 'This account is disabled. Contact the Shop Manager or Admin.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+
           await enterAppSession(profile);
         } else {
           const user = state.users.find(
@@ -1599,6 +1606,11 @@
           );
           if (!user) {
             errBox.textContent = 'Email or temporary password does not match.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          if (user.is_active === false) {
+            errBox.textContent = 'This account is disabled. Contact the Shop Manager or Admin.';
             errBox.classList.remove('hidden');
             return;
           }
@@ -1680,6 +1692,13 @@
               .select('*')
               .eq('id', uid)
               .single();
+            if (!profile || profile.is_active === false) {
+              await supabaseClient.auth.signOut();
+              isRecoveryMode = false;
+              setAuthView('login');
+              showLoginError('This account is disabled. Contact the Shop Manager or Admin.');
+              return;
+            }
             isRecoveryMode = false;
             await enterAppSession(profile);
           } else {
@@ -3022,12 +3041,17 @@
       const nextActive = targetUser.is_active === false;
 
       if (isSupabaseLive && supabaseClient) {
-        const { error } = await supabaseClient
+        const { data: updatedRows, error } = await supabaseClient
           .from('profiles')
           .update({ is_active: nextActive })
-          .eq('id', targetUser.id);
+          .eq('id', targetUser.id)
+          .select('id, is_active');
         if (error) {
           showToast(error.message || 'Failed to update cashier status.');
+          return;
+        }
+        if (!updatedRows || updatedRows.length === 0) {
+          showToast('Permission denied by Supabase RLS. Run the updated SQL policy in Supabase SQL Editor.');
           return;
         }
         await refreshAllData();
@@ -3200,9 +3224,9 @@
             const { data: profile } = await supabaseClient
               .from('profiles')
               .select('*')
-              .eq('id', sessUser.id)
-              .single();
-            if (profile && profile.is_active !== false) {
+            if (profile && profile.is_active === false) {
+              await supabaseClient.auth.signOut();
+            } else if (profile && profile.is_active !== false) {
               if (profile.must_change_password) {
                 setAuthView('reset');
               } else {
