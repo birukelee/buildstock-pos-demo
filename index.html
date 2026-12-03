@@ -972,6 +972,7 @@
     const SUPABASE_CFG_KEY = 'shikokeb_supabase_cfg_v2';
 
     let supabaseClient = null;
+    let secondaryAuthClient = null;
     let isSupabaseLive = false;
     let currentSessionUser = null;
     let isRecoveryMode = false;
@@ -1037,14 +1038,24 @@
       if (cfg.url && cfg.anonKey && window.supabase && typeof window.supabase.createClient === 'function') {
         try {
           supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+          // Dedicated client with non-persisted session so Admin creating staff accounts doesn't overwrite Admin's session
+          secondaryAuthClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+            auth: {
+              persistSession: false,
+              autoRefreshToken: false,
+              detectSessionInUrl: false
+            }
+          });
           isSupabaseLive = true;
         } catch (err) {
           console.error('Supabase init failed:', err);
           supabaseClient = null;
+          secondaryAuthClient = null;
           isSupabaseLive = false;
         }
       } else {
         supabaseClient = null;
+        secondaryAuthClient = null;
         isSupabaseLive = false;
       }
       updateDbStatusUI();
@@ -1136,6 +1147,16 @@
     ];
 
     function buildDefaultState() {
+      // Empty live state structure when connected to Supabase (no mock data seeded)
+      if (isSupabaseLive) {
+        return {
+          nextFsNumber: 1,
+          users: [],
+          materials: [],
+          sales: [],
+          movements: []
+        };
+      }
       const now = Date.now();
       return {
         nextFsNumber: 1428,
@@ -1171,6 +1192,16 @@
     }
 
     function loadState() {
+      // In Supabase Live mode, always start clean and read directly from database tables
+      if (isSupabaseLive) {
+        return {
+          nextFsNumber: 1,
+          users: [],
+          materials: [],
+          sales: [],
+          movements: []
+        };
+      }
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
@@ -1191,6 +1222,7 @@
     }
 
     function saveState() {
+      if (isSupabaseLive) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
@@ -1548,18 +1580,14 @@
         .from('profiles')
         .select('*')
         .eq('id', userId)
-        .single();
-      if (error || !data) {
-        return {
-          id: userId,
-          staff_id: 'ADM-01',
-          full_name: emailFallback.split('@')[0] || 'Branch User',
-          email: emailFallback,
-          phone: '',
-          role: 'admin',
-          is_active: true,
-          must_change_password: false
-        };
+        .maybeSingle();
+
+      if (error) {
+        console.error('Error fetching profile from database:', error);
+        return null;
+      }
+      if (!data) {
+        return null;
       }
       return data;
     }
@@ -1575,51 +1603,52 @@
           supabaseClient.from('profiles').select('*').order('created_at', { ascending: true })
         ]);
 
-        if (matRes.data) {
-          state.materials = matRes.data.map(m => ({
-            ...m,
-            cost_price: Number(m.cost_price),
-            selling_price: Number(m.selling_price),
-            reorder_level: Number(m.reorder_level),
-            current_stock: Number(m.current_stock),
-            purchasedWithReceipt: m.purchased_with_receipt !== false
-          }));
-        }
+        if (matRes.error) console.error('Materials query error:', matRes.error);
+        if (salesRes.error) console.error('Sales query error:', salesRes.error);
+        if (itemsRes.error) console.error('Sale items query error:', itemsRes.error);
+        if (movRes.error) console.error('Stock movements query error:', movRes.error);
+        if (profRes.error) console.error('Profiles query error:', profRes.error);
 
-        if (salesRes.data) {
-          const itemsBySale = {};
-          (itemsRes.data || []).forEach(it => {
-            if (!itemsBySale[it.sale_id]) itemsBySale[it.sale_id] = [];
-            itemsBySale[it.sale_id].push({
-              ...it,
-              quantity: Number(it.quantity),
-              unit_price: Number(it.unit_price),
-              line_total: Number(it.line_total),
-              purchasedWithReceipt: it.purchased_with_receipt !== false
-            });
+        // Read strictly from database responses (no mock fallback)
+        state.materials = (matRes.data || []).map(m => ({
+          ...m,
+          cost_price: Number(m.cost_price),
+          selling_price: Number(m.selling_price),
+          reorder_level: Number(m.reorder_level),
+          current_stock: Number(m.current_stock),
+          purchasedWithReceipt: m.purchased_with_receipt !== false
+        }));
+
+        const itemsBySale = {};
+        (itemsRes.data || []).forEach(it => {
+          if (!itemsBySale[it.sale_id]) itemsBySale[it.sale_id] = [];
+          itemsBySale[it.sale_id].push({
+            ...it,
+            quantity: Number(it.quantity),
+            unit_price: Number(it.unit_price),
+            line_total: Number(it.line_total),
+            purchasedWithReceipt: it.purchased_with_receipt !== false
           });
-          state.sales = salesRes.data.map(s => ({
-            ...s,
-            subtotal_ex_vat: Number(s.subtotal_ex_vat),
-            vat_amount: Number(s.vat_amount),
-            total_amount: Number(s.total_amount),
-            amount_paid: Number(s.amount_paid),
-            items: itemsBySale[s.id] || []
-          }));
-          const maxFs = state.sales.reduce((mx, s) => Math.max(mx, parseInt(s.fs_no || '0', 10) || 0), 1427);
-          state.nextFsNumber = maxFs + 1;
-        }
+        });
 
-        if (movRes.data) {
-          state.movements = movRes.data.map(mv => ({
-            ...mv,
-            quantity_delta: Number(mv.quantity_delta)
-          }));
-        }
+        state.sales = (salesRes.data || []).map(s => ({
+          ...s,
+          subtotal_ex_vat: Number(s.subtotal_ex_vat),
+          vat_amount: Number(s.vat_amount),
+          total_amount: Number(s.total_amount),
+          amount_paid: Number(s.amount_paid),
+          items: itemsBySale[s.id] || []
+        }));
 
-        if (profRes.data) {
-          state.users = profRes.data;
-        }
+        const maxFs = state.sales.reduce((mx, s) => Math.max(mx, parseInt(s.fs_no || '0', 10) || 0), 0);
+        state.nextFsNumber = maxFs + 1;
+
+        state.movements = (movRes.data || []).map(mv => ({
+          ...mv,
+          quantity_delta: Number(mv.quantity_delta)
+        }));
+
+        state.users = profRes.data || [];
       } catch (err) {
         console.error('Error syncing Supabase workspace data:', err);
       }
@@ -2948,24 +2977,76 @@
 
       if (isSupabaseLive && supabaseClient) {
         try {
-          const { data: signUpData, error: signUpErr } = await supabaseClient.auth.signUp({
+          const authCreator = secondaryAuthClient || supabaseClient;
+          const passwordToUse = tempPassword || 'Temp@2026';
+          let authUserId = null;
+
+          const { data: signUpData, error: signUpErr } = await authCreator.auth.signUp({
             email,
-            password: tempPassword || 'Temp@2026',
-            options: { data: { full_name: fullName, staff_id: staffId, role } }
+            password: passwordToUse,
+            options: {
+              data: {
+                full_name: fullName,
+                staff_id: staffId,
+                phone,
+                role
+              }
+            }
           });
-          if (signUpErr) throw signUpErr;
-          if (signUpData.user) {
-            await supabaseClient.from('profiles').insert({
-              id: signUpData.user.id,
-              staff_id: staffId,
-              full_name: fullName,
-              email,
-              phone,
-              role,
-              is_active: isActive,
-              must_change_password: true
-            });
+
+          if (signUpErr) {
+            // If the auth user already exists, check if a profile already exists or insert into profiles
+            if (!signUpErr.message.toLowerCase().includes('already')) {
+              throw signUpErr;
+            }
+          } else {
+            authUserId = signUpData?.user?.id || null;
           }
+
+          const profilePayload = {
+            staff_id: staffId,
+            full_name: fullName,
+            email,
+            phone,
+            role,
+            is_active: isActive,
+            must_change_password: true
+          };
+          if (authUserId) {
+            profilePayload.id = authUserId;
+          }
+
+          const { error: profErr } = await supabaseClient
+            .from('profiles')
+            .upsert(profilePayload, { onConflict: 'email' });
+
+          if (profErr) throw profErr;
+
+          await loadSupabaseWorkspaceData();
+        } catch (err) {
+          showToast(err.message || 'Could not create user in database.', 'error');
+          return;
+        }
+      } else {
+        state.users.push({
+          id: Date.now(),
+          staff_id: staffId,
+          full_name: fullName,
+          email,
+          password: tempPassword || 'Temp@2026',
+          phone,
+          role,
+          is_active: isActive,
+          must_change_password: true
+        });
+        saveState();
+      }
+
+      closeModal('modal-user');
+      applyRBAC();
+      renderUsersTable();
+      showToast(`Created ${fullName} (${email}) in database.`);
+    }
           await loadSupabaseWorkspaceData();
         } catch (err) {
           showToast(err.message || 'Could not create Supabase user.', 'error');
@@ -3037,6 +3118,9 @@
     // =========================================================================
     (async function bootstrapApp() {
       initSupabaseClient();
+      if (isSupabaseLive) {
+        state = loadState();
+      }
       attachSupabaseAuthListener();
       setPaymentStatus('paid');
 
