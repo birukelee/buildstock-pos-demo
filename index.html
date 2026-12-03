@@ -586,12 +586,19 @@
       <!-- VIEW 4: SALES HISTORY                                             -->
       <!-- ================================================================= -->
       <section id="view-sales" class="hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold tracking-tight">Sales History</h2>
             <p id="sales-scope-subtitle" class="text-xs text-stone-500 dark:text-stone-400">Invoices, ERCA FS numbers, and payment status</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl px-2.5 py-1.5 text-xs">
+              <label for="sales-date-from" class="text-[11px] font-medium text-stone-400">From</label>
+              <input id="sales-date-from" type="date" onchange="renderSalesHistory()" class="bg-transparent text-xs font-mono focus:outline-none" />
+              <span class="text-stone-300 dark:text-stone-700">|</span>
+              <label for="sales-date-to" class="text-[11px] font-medium text-stone-400">To</label>
+              <input id="sales-date-to" type="date" onchange="renderSalesHistory()" class="bg-transparent text-xs font-mono focus:outline-none" />
+            </div>
             <select id="sales-cashier-filter" onchange="renderSalesHistory()" class="px-3 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs font-semibold">
               <option value="all">All Cashiers</option>
             </select>
@@ -601,10 +608,21 @@
               <option value="partial">Partial</option>
               <option value="unpaid">Unpaid</option>
             </select>
+            <button type="button" onclick="resetSalesFilters()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-xs font-semibold transition">
+              Reset
+            </button>
+            <button type="button" onclick="exportSalesCSV()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Export CSV
+            </button>
           </div>
         </div>
 
         <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-stone-900/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="sales-filtered-count" class="text-stone-500">0 sales</span>
+            <span id="sales-filtered-total" class="font-mono font-semibold text-stone-800 dark:text-stone-200">Total: 0.00 ETB</span>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -2495,121 +2513,12 @@
 
     async function submitStockIn(e) {
       e.preventDefault();
-      if (currentSessionUser?.role !== 'admin') return;
-
-      const ref = document.getElementById('stockin-ref').value.trim();
-      const rows = [...document.querySelectorAll('#stockin-rows > div')];
-      const entries = rows
-        .map((r) => ({
-          material_id: Number(r.querySelector('.stockin-mat').value),
-          qty: parseFloat(r.querySelector('.stockin-qty').value || '0'),
-        }))
-        .filter((x) => x.material_id && x.qty > 0);
-
-      if (entries.length === 0) {
-        showToast('Enter at least one valid quantity.');
-        return;
-      }
-
-      if (isSupabaseLive && supabaseClient) {
-        for (const ent of entries) {
-          const mat = state.materials.find((m) => m.id === ent.material_id);
-          if (!mat) continue;
-          const updatedStock = Number((Number(mat.current_stock) + ent.qty).toFixed(3));
-          await supabaseClient.from('materials').update({ current_stock: updatedStock }).eq('id', mat.id);
-          await supabaseClient.from('stock_movements').insert([
-            {
-              material_id: mat.id,
-              movement_type: 'stock_in',
-              quantity_delta: ent.qty,
-              reference_code: ref,
-              reason: `Supplier stock-in (${ref})`,
-            },
-          ]);
-        }
-        await refreshAllData();
-      } else {
-        entries.forEach((ent) => {
-          const mat = state.materials.find((m) => m.id === ent.material_id);
-          if (!mat) return;
-          mat.current_stock = Number((Number(mat.current_stock) + ent.qty).toFixed(3));
-          state.movements.unshift({
-            id: Date.now() + Math.random(),
-            material_id: mat.id,
-            movement_type: 'stock_in',
-            quantity_delta: ent.qty,
-            reference_code: ref,
-            reason: `Supplier stock-in (${ref})`,
-            created_at: new Date().toISOString(),
-          });
-        });
-        saveSandboxState();
-        await refreshAllData();
-      }
-
-      closeModal('modal-stockin');
-      showToast('Batch stock-in recorded.');
-    }
-
-    function openAdjustModal(matId) {
-      if (currentSessionUser?.role !== 'admin') return;
-      const mat = state.materials.find((m) => m.id === matId);
-      if (!mat) return;
-      document.getElementById('adj-mat-id').value = mat.id;
-      document.getElementById('adj-mat-label').textContent = `${mat.name} — Current Stock: ${mat.current_stock} ${mat.unit}`;
-      document.getElementById('adj-delta').value = '';
-      document.getElementById('adj-reason').value = '';
-      openModal('modal-adjust');
-    }
-
-    async function submitStockAdjustment(e) {
-      e.preventDefault();
-      if (currentSessionUser?.role !== 'admin') return;
-
-      const matId = Number(document.getElementById('adj-mat-id').value);
-      const delta = parseFloat(document.getElementById('adj-delta').value || '0');
-      const reason = document.getElementById('adj-reason').value.trim();
-      const mat = state.materials.find((m) => m.id === matId);
-      if (!mat || !delta) return;
-
-      const newStock = Number(Math.max(0, Number(mat.current_stock) + delta).toFixed(3));
-
-      if (isSupabaseLive && supabaseClient) {
-        await supabaseClient.from('materials').update({ current_stock: newStock }).eq('id', matId);
-        await supabaseClient.from('stock_movements').insert([
-          {
-            material_id: matId,
-            movement_type: 'adjustment',
-            quantity_delta: delta,
-            reference_code: 'ADJ',
-            reason,
-          },
-        ]);
-        await refreshAllData();
-      } else {
-        mat.current_stock = newStock;
-        state.movements.unshift({
-          id: Date.now(),
-          material_id: matId,
-          movement_type: 'adjustment',
-          quantity_delta: delta,
-          reference_code: 'ADJ',
-          reason,
-          created_at: new Date().toISOString(),
-        });
-        saveSandboxState();
-        await refreshAllData();
-      }
-
-      closeModal('modal-adjust');
-      showToast('Stock adjustment saved.');
-    }
-
-    function renderSalesHistory() {
+    function getFilteredSalesRows() {
       const role = currentSessionUser?.role || 'cashier';
       const cashierFilterEl = document.getElementById('sales-cashier-filter');
       const statusFilter = document.getElementById('sales-status-filter')?.value || 'all';
-      const tbody = document.getElementById('sales-table-body');
+      const dateFrom = document.getElementById('sales-date-from')?.value || '';
+      const dateTo = document.getElementById('sales-date-to')?.value || '';
 
       if (cashierFilterEl) {
         const currentVal = cashierFilterEl.value || 'all';
@@ -2621,7 +2530,7 @@
 
       const selectedCashier = cashierFilterEl?.value || 'all';
 
-      const rows = state.sales.filter((s) => {
+      return state.sales.filter((s) => {
         if (role === 'cashier') {
           const sameId = currentSessionUser?.id && s.cashier_id === currentSessionUser.id;
           const sameName = s.cashier_name === currentSessionUser?.full_name;
@@ -2630,8 +2539,117 @@
           return false;
         }
         if (statusFilter !== 'all' && s.payment_status !== statusFilter) return false;
+
+        if (dateFrom || dateTo) {
+          const soldDateObj = s.sold_at ? new Date(s.sold_at) : null;
+          if (!soldDateObj || isNaN(soldDateObj.getTime())) return false;
+          const yyyy = soldDateObj.getFullYear();
+          const mm = String(soldDateObj.getMonth() + 1).padStart(2, '0');
+          const dd = String(soldDateObj.getDate()).padStart(2, '0');
+          const localDay = `${yyyy}-${mm}-${dd}`;
+          if (dateFrom && localDay < dateFrom) return false;
+          if (dateTo && localDay > dateTo) return false;
+        }
         return true;
       });
+    }
+
+    function resetSalesFilters() {
+      const fromEl = document.getElementById('sales-date-from');
+      const toEl = document.getElementById('sales-date-to');
+      const cashierEl = document.getElementById('sales-cashier-filter');
+      const statusEl = document.getElementById('sales-status-filter');
+      if (fromEl) fromEl.value = '';
+      if (toEl) toEl.value = '';
+      if (cashierEl) cashierEl.value = 'all';
+      if (statusEl) statusEl.value = 'all';
+      renderSalesHistory();
+    }
+
+    function exportSalesCSV() {
+      const rows = getFilteredSalesRows();
+      if (rows.length === 0) {
+        showToast('No sales rows to export for the current filter.');
+        return;
+      }
+
+      const escapeCsv = (val) => {
+        const str = val === null || val === undefined ? '' : String(val);
+        return `"${str.replace(/"/g, '""')}"`;
+      };
+
+      const headers = [
+        'Date Time',
+        'Invoice Ref',
+        'ERCA FS No',
+        'Receipt Type',
+        'Cashier Name',
+        'Cashier Staff ID',
+        'Customer Name',
+        'Customer TIN',
+        'Subtotal Excl VAT (ETB)',
+        'VAT 15% (ETB)',
+        'Total Amount (ETB)',
+        'Amount Paid (ETB)',
+        'Balance Due (ETB)',
+        'Payment Status',
+        'Line Items',
+      ];
+
+      const csvLines = [headers.map(escapeCsv).join(',')];
+
+      rows.forEach((s) => {
+        const total = Number(s.total_amount || 0);
+        const paid = Number(s.amount_paid || 0);
+        const balance = Math.max(0, total - paid);
+        const itemsSummary = (s.items || [])
+          .map((it) => `${it.name} (${it.quantity} ${it.unit} @ ${Number(it.unit_price || 0).toFixed(2)})`)
+          .join('; ');
+
+        const line = [
+          formatDateTime(s.sold_at),
+          s.receipt_no || '',
+          s.has_fiscal_receipt && s.fs_no ? s.fs_no : 'N/A',
+          s.has_fiscal_receipt ? 'ERCA Fiscal Receipt' : 'Non-Receipt Sale',
+          s.cashier_name || '',
+          s.cashier_staff_id || '',
+          s.customer_name || 'Walk-in Customer',
+          s.customer_tin || 'N/A',
+          Number(s.subtotal_ex_vat || 0).toFixed(2),
+          Number(s.vat_amount || 0).toFixed(2),
+          total.toFixed(2),
+          paid.toFixed(2),
+          balance.toFixed(2),
+          (s.payment_status || '').toUpperCase(),
+          itemsSummary,
+        ];
+        csvLines.push(line.map(escapeCsv).join(','));
+      });
+
+      const csvContent = '\uFEFF' + csvLines.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const dateFrom = document.getElementById('sales-date-from')?.value || 'all';
+      const dateTo = document.getElementById('sales-date-to')?.value || 'today';
+      link.href = url;
+      link.download = `ShiKokeb_Sales_${dateFrom}_to_${dateTo}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} sales record${rows.length === 1 ? '' : 's'} to CSV.`);
+    }
+
+    function renderSalesHistory() {
+      const tbody = document.getElementById('sales-table-body');
+      const countEl = document.getElementById('sales-filtered-count');
+      const totalEl = document.getElementById('sales-filtered-total');
+      const rows = getFilteredSalesRows();
+
+      const filteredSum = rows.reduce((sum, s) => sum + Number(s.total_amount || 0), 0);
+      if (countEl) countEl.textContent = `${rows.length} sale${rows.length === 1 ? '' : 's'} shown`;
+      if (totalEl) totalEl.textContent = `Filtered Total: ${formatETB(filteredSum)}`;
 
       if (!tbody) return;
       if (rows.length === 0) {
