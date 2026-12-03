@@ -25,8 +25,8 @@
   <style>
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
 
     @media print {
       body * { visibility: hidden !important; }
@@ -46,33 +46,33 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-orange-500 selection:text-white transition-colors duration-150">
+<body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased selection:bg-amber-600 selection:text-white transition-colors duration-150">
 
   <!-- ===================================================================== -->
   <!-- AUTHENTICATION GATEWAY (LOGIN / FIRST-TIME SETUP / FORGOT PASSWORD)   -->
   <!-- ===================================================================== -->
-  <div id="auth-gateway" class="min-h-screen flex flex-col justify-between bg-slate-100 dark:bg-slate-950 p-4 sm:p-6">
+  <div id="auth-gateway" class="min-h-screen flex flex-col justify-between bg-stone-100 dark:bg-stone-950 p-4 sm:p-6">
     <!-- Top Bar on Auth Screen -->
     <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-stone-900 dark:bg-amber-600 text-white flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
           </svg>
         </div>
         <div>
-          <p class="font-extrabold text-sm tracking-tight">Shi Kokeb General Trading</p>
-          <p class="text-[11px] font-semibold text-orange-600 dark:text-orange-400">Arbaminch Branch</p>
+          <p class="font-bold text-sm tracking-tight">Shi Kokeb General Trading</p>
+          <p class="text-[11px] font-medium text-stone-500 dark:text-stone-400">Arbaminch Branch</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <span id="auth-mode-pill" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">Supabase Live DB</span>
-        <button id="btn-auth-supabase-cfg" type="button" onclick="window.openSupabaseConfigModal && window.openSupabaseConfigModal()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-orange-500 transition flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+        <span id="auth-mode-pill" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-200/80 text-stone-700 dark:bg-stone-800 dark:text-stone-300 border border-stone-300/60 dark:border-stone-700">Supabase Live DB</span>
+        <button id="btn-auth-supabase-cfg" type="button" onclick="window.openSupabaseConfigModal && window.openSupabaseConfigModal()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-xs font-medium text-stone-700 dark:text-stone-200 hover:border-stone-400 dark:hover:border-stone-600 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
           Supabase Config
         </button>
-        <button type="button" onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
+        <button type="button" onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition">
           <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
@@ -80,76 +80,76 @@
     </div>
 
     <!-- Centered Auth Card -->
-    <div class="max-w-md w-full mx-auto my-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
-      <div class="px-6 pt-6 pb-4 bg-slate-900 text-white dark:bg-slate-800/90">
-        <span class="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-orange-600 text-white">POS & Inventory System</span>
-        <h1 class="text-xl font-extrabold mt-2">Shi Kokeb General Trading</h1>
-        <p class="text-xs text-slate-300 mt-0.5">Arbaminch Branch • Secha / Sikela Main Road</p>
+    <div class="max-w-md w-full mx-auto my-8 bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+      <div class="px-6 pt-6 pb-5 bg-stone-900 text-white dark:bg-stone-950 border-b border-stone-800">
+        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-amber-600 text-white">POS & Inventory</span>
+        <h1 class="text-xl font-bold mt-2">Shi Kokeb General Trading</h1>
+        <p class="text-xs text-stone-400 mt-0.5">Arbaminch Branch • Secha / Sikela Main Road</p>
       </div>
 
       <!-- Auth View Switch Tabs (Sign In vs First-Time Password Setup) -->
-      <div id="auth-tabs-bar" class="grid grid-cols-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
-        <button type="button" id="auth-tab-login" onclick="setAuthView('login')" class="py-3 text-xs font-bold border-b-2 border-orange-600 text-orange-600 dark:text-orange-400">Staff Sign In</button>
-        <button type="button" id="auth-tab-firsttime" onclick="setAuthView('firsttime')" class="py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">First-Time Setup</button>
+      <div id="auth-tabs-bar" class="grid grid-cols-2 border-b border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900/60">
+        <button type="button" id="auth-tab-login" onclick="setAuthView('login')" class="py-3 text-xs font-semibold border-b-2 border-amber-600 text-amber-700 dark:text-amber-400">Staff Sign In</button>
+        <button type="button" id="auth-tab-firsttime" onclick="setAuthView('firsttime')" class="py-3 text-xs font-semibold border-b-2 border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-200">First-Time Setup</button>
       </div>
 
       <!-- VIEW 1: SIGN IN -->
       <form id="auth-view-login" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Work Email *</label>
-          <input id="login-email" type="email" required placeholder="e.g., admin@shikokeb.et" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Work Email *</label>
+          <input id="login-email" type="email" required placeholder="e.g., admin@shikokeb.et" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Password *</label>
-            <button type="button" onclick="setAuthView('forgot')" class="text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline">Forgot Password?</button>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-stone-600 dark:text-stone-300">Password *</label>
+            <button type="button" onclick="setAuthView('forgot')" class="text-xs font-medium text-amber-700 dark:text-amber-400 hover:underline">Forgot Password?</button>
           </div>
-          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
         </div>
 
-        <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-sm transition">
+        <button type="submit" id="btn-login-submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition">
           Sign In to Arbaminch POS
         </button>
 
         <!-- Sandbox One-Click Demo Logins (Hidden automatically when Supabase Live DB is connected) -->
-        <div id="sandbox-quick-logins" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-center">Quick Demo Sign-In (Sandbox Mode)</p>
+        <div id="sandbox-quick-logins" class="hidden pt-3 border-t border-stone-100 dark:border-stone-800 space-y-2">
+          <p class="text-[11px] font-medium uppercase tracking-wider text-stone-400 text-center">Quick Demo Sign-In (Sandbox Mode)</p>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="quickDemoLogin('admin@shikokeb.et', 'Admin@123')" class="py-2 px-2 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-500/15 text-purple-800 dark:text-purple-300 text-[11px] font-bold transition">Admin</button>
-            <button type="button" onclick="quickDemoLogin('manager@shikokeb.et', 'Manager@123')" class="py-2 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300 text-[11px] font-bold transition">Shop Manager</button>
-            <button type="button" onclick="quickDemoLogin('dawit@shikokeb.et', 'Cashier@123')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold transition">Cashier</button>
+            <button type="button" onclick="quickDemoLogin('admin@shikokeb.et', 'Admin@123')" class="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-[11px] font-semibold transition">Admin</button>
+            <button type="button" onclick="quickDemoLogin('manager@shikokeb.et', 'Manager@123')" class="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-[11px] font-semibold transition">Shop Manager</button>
+            <button type="button" onclick="quickDemoLogin('dawit@shikokeb.et', 'Cashier@123')" class="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-[11px] font-semibold transition">Cashier</button>
           </div>
         </div>
       </form>
 
       <!-- VIEW 2: FIRST-TIME PASSWORD SETUP -->
       <form id="auth-view-firsttime" onsubmit="handleFirstTimeSetupSubmit(event)" class="hidden p-6 space-y-4">
-        <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-800 text-xs text-blue-800 dark:text-blue-200">
+        <div class="p-3 rounded-xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-xs text-stone-700 dark:text-stone-300">
           Invited by Admin? Enter your work email and temporary password (or leave temporary password blank if you opened an email invite link) to create your permanent password.
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Work Email *</label>
-          <input id="ft-email" type="email" required placeholder="e.g., newstaff@shikokeb.et" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Work Email *</label>
+          <input id="ft-email" type="email" required placeholder="e.g., newstaff@shikokeb.et" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
         </div>
 
         <div id="ft-temp-pass-wrapper">
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Temporary Password (from Admin)</label>
-          <input id="ft-temp-password" type="password" placeholder="Leave blank if using email invite link" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Temporary Password (from Admin)</label>
+          <input id="ft-temp-password" type="password" placeholder="Leave blank if using email invite link" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Create New Password (Min 8 chars) *</label>
-          <input id="ft-new-password" type="password" minlength="8" required placeholder="Enter strong password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Create New Password (Min 8 chars) *</label>
+          <input id="ft-new-password" type="password" minlength="8" required placeholder="Enter strong password" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Confirm New Password *</label>
-          <input id="ft-confirm-password" type="password" minlength="8" required placeholder="Re-enter new password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Confirm New Password *</label>
+          <input id="ft-confirm-password" type="password" minlength="8" required placeholder="Re-enter new password" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-700 text-white font-semibold text-sm transition">
           Set Password & Enter Workspace
         </button>
       </form>
@@ -158,49 +158,49 @@
       <form id="auth-view-forgot" onsubmit="handleForgotPasswordSubmit(event)" class="hidden p-6 space-y-4">
         <div>
           <h2 class="text-base font-bold">Reset Your Password</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter your registered staff email. We will send a password recovery link to your inbox.</p>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Enter your registered staff email. We will send a password recovery link to your inbox.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Registered Email *</label>
-          <input id="forgot-email" type="email" required placeholder="e.g., dawit@shikokeb.et" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Registered Email *</label>
+          <input id="forgot-email" type="email" required placeholder="e.g., dawit@shikokeb.et" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
         </div>
 
-        <div id="forgot-feedback" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200"></div>
+        <div id="forgot-feedback" class="hidden p-3 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs text-stone-700 dark:text-stone-200"></div>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-sm transition">
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition">
           Send Recovery Link
         </button>
 
-        <button type="button" onclick="setAuthView('login')" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+        <button type="button" onclick="setAuthView('login')" class="w-full py-2 text-xs font-medium text-stone-500 hover:text-stone-800 dark:hover:text-stone-200">
           ← Back to Staff Sign In
         </button>
       </form>
 
       <!-- VIEW 4: PASSWORD RECOVERY / MANDATORY RESET -->
       <form id="auth-view-recovery" onsubmit="handleRecoveryUpdateSubmit(event)" class="hidden p-6 space-y-4">
-        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200">
           <strong id="recovery-banner-title">Create Your New Password</strong>
           <p id="recovery-banner-desc" class="mt-0.5">Please set a new personal password before accessing the Arbaminch POS system.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">New Password (Min 8 chars) *</label>
-          <input id="rec-new-password" type="password" minlength="8" required placeholder="Enter new password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">New Password (Min 8 chars) *</label>
+          <input id="rec-new-password" type="password" minlength="8" required placeholder="Enter new password" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Confirm New Password *</label>
-          <input id="rec-confirm-password" type="password" minlength="8" required placeholder="Confirm new password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Confirm New Password *</label>
+          <input id="rec-confirm-password" type="password" minlength="8" required placeholder="Confirm new password" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-sm transition">
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition">
           Save New Password & Continue
         </button>
       </form>
     </div>
 
-    <p class="text-center text-[11px] text-slate-400">
+    <p class="text-center text-[11px] text-stone-400">
       Shi Kokeb General Trading • TIN: 0048291735 • Tel: +251 46 881 2490
     </p>
   </div>
@@ -208,130 +208,128 @@
   <!-- ===================================================================== -->
   <!-- MAIN APPLICATION SHELL (VISIBLE ONLY WHEN AUTHENTICATED)              -->
   <!-- ===================================================================== -->
-  <div id="app-shell" class="hidden">
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
 
     <!-- Mobile Slide-Out Navigation Drawer Backdrop -->
-    <div id="mobile-drawer-backdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs lg:hidden"></div>
+    <div id="mobile-drawer-backdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 z-50 hidden bg-stone-950/50 lg:hidden"></div>
 
     <!-- Mobile Slide-Out Navigation Drawer -->
-    <aside id="mobile-drawer" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col justify-between">
-      <div class="p-4 space-y-5 overflow-y-auto">
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+    <aside id="mobile-drawer" class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white dark:bg-stone-900 border-r border-stone-200 dark:border-stone-800 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col justify-between">
+      <div class="p-4 space-y-4 overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-sm">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="w-8 h-8 rounded-lg bg-stone-900 dark:bg-amber-600 text-white flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
               </svg>
             </div>
             <div>
               <p class="font-bold text-sm leading-tight">Shi Kokeb Trading</p>
-              <p class="text-[11px] font-semibold text-orange-600 dark:text-orange-400">Arbaminch Branch</p>
+              <p class="text-[11px] text-stone-500 dark:text-stone-400">Arbaminch Branch</p>
             </div>
           </div>
-          <button onclick="toggleMobileDrawer(false)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+          <button onclick="toggleMobileDrawer(false)" class="p-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-500 text-xs">✕</button>
         </div>
 
         <!-- Mobile Active User Info & Logout -->
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+        <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700/80 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p id="mobile-active-user-name" class="text-xs font-bold truncate">Staff User</p>
-              <p id="mobile-active-user-meta" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">ID</p>
+              <p id="mobile-active-user-name" class="text-xs font-semibold truncate">Staff User</p>
+              <p id="mobile-active-user-meta" class="text-[11px] font-mono text-stone-500 dark:text-stone-400 truncate">ID</p>
             </div>
-            <span id="mobile-active-role-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0">Role</span>
+            <span id="mobile-active-role-badge" class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase shrink-0">Role</span>
           </div>
-          <button onclick="toggleMobileDrawer(false); logoutUser();" class="w-full py-1.5 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs font-bold transition">
+          <button onclick="toggleMobileDrawer(false); logoutUser();" class="w-full py-1.5 px-3 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-semibold transition">
             Sign Out
           </button>
         </div>
 
-        <nav class="space-y-1.5" aria-label="Mobile Navigation">
-          <button id="mob-nav-dashboard" data-roles="admin" onclick="switchTab('dashboard'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+        <nav class="space-y-1" aria-label="Mobile Navigation">
+          <button id="mob-nav-dashboard" data-roles="admin" onclick="switchTab('dashboard'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
             <span>Dashboard</span>
           </button>
-          <button id="mob-nav-pos" data-roles="cashier,shop_manager,admin" onclick="switchTab('pos'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <button id="mob-nav-pos" data-roles="cashier,shop_manager,admin" onclick="switchTab('pos'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
             <span>Counter POS</span>
-            <span id="mob-cart-badge" class="hidden px-2 py-0.5 text-xs font-bold rounded-full bg-orange-600 text-white">0</span>
+            <span id="mob-cart-badge" class="hidden px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-600 text-white">0</span>
           </button>
-          <button id="mob-nav-inventory" data-roles="admin" onclick="switchTab('inventory'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <button id="mob-nav-inventory" data-roles="admin" onclick="switchTab('inventory'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
             <span>Inventory & Catalog</span>
-            <span id="mob-low-stock-badge" class="hidden px-2 py-0.5 text-xs font-bold rounded-full bg-rose-600 text-white">0</span>
+            <span id="mob-low-stock-badge" class="hidden px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-700 text-white">0</span>
           </button>
-          <button id="mob-nav-stockin" data-roles="admin" onclick="switchTab('stockin'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <button id="mob-nav-stockin" data-roles="admin" onclick="switchTab('stockin'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
             <span>Stock In (Restock)</span>
           </button>
-          <button id="mob-nav-sales" data-roles="shop_manager,admin" onclick="switchTab('sales'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <button id="mob-nav-sales" data-roles="shop_manager,admin" onclick="switchTab('sales'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
             <span>Sales & Credit</span>
           </button>
-          <button id="mob-nav-users" data-roles="admin" onclick="switchTab('users'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition">
+          <button id="mob-nav-users" data-roles="admin" onclick="switchTab('users'); toggleMobileDrawer(false);" class="mob-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
             <span>User Management</span>
           </button>
         </nav>
       </div>
 
-      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
-        <div class="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
-          <p class="font-semibold text-slate-700 dark:text-slate-200">TIN: 0048291735</p>
-          <p>Secha / Sikela Road, Arbaminch</p>
-        </div>
+      <div class="p-4 border-t border-stone-200 dark:border-stone-800 space-y-1">
+        <p class="text-[11px] font-medium text-stone-600 dark:text-stone-300">TIN: 0048291735</p>
+        <p class="text-[11px] text-stone-400">Secha / Sikela Road, Arbaminch</p>
       </div>
     </aside>
 
-    <!-- Top Application Bar -->
-    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16 gap-2 sm:gap-3">
-          <!-- Hamburger + Brand -->
-          <div class="flex items-center gap-2.5 min-w-0">
-            <button onclick="toggleMobileDrawer(true)" aria-label="Open Navigation" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0">
+    <!-- Top Application Bar (Clean, Balanced Padding & Spacing) -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-stone-900/95 backdrop-blur-xs border-b border-stone-200 dark:border-stone-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 gap-4">
+          <!-- Left: Hamburger + Brand -->
+          <div class="flex items-center gap-3 min-w-0 shrink-0">
+            <button onclick="toggleMobileDrawer(true)" aria-label="Open Navigation" class="lg:hidden p-2 rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
               </svg>
             </button>
 
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-sm shrink-0">
-              <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="w-9 h-9 rounded-xl bg-stone-900 dark:bg-amber-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
               </svg>
             </div>
-            <div class="min-w-0">
+            <div class="leading-tight">
               <div class="flex items-center gap-2">
-                <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Shi Kokeb General Trading</span>
-                <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100 text-orange-800 dark:bg-orange-500/20 dark:text-orange-300">Arbaminch Branch</span>
+                <span class="font-bold text-sm tracking-tight text-stone-900 dark:text-white whitespace-nowrap">Shi Kokeb Trading</span>
+                <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300">Arbaminch</span>
               </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Arbaminch Branch • TIN: 0048291735 • ERCA VAT Enabled</p>
+              <p class="text-[11px] text-stone-500 dark:text-stone-400 whitespace-nowrap">TIN 0048291735 • VAT 15%</p>
             </div>
           </div>
 
-          <!-- Desktop Navigation Tabs (Role Filtered) -->
-          <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl" aria-label="Main Navigation">
-            <button id="nav-dashboard" data-roles="admin" onclick="switchTab('dashboard')" class="nav-tab px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold transition">Dashboard</button>
-            <button id="nav-pos" data-roles="cashier,shop_manager,admin" onclick="switchTab('pos')" class="nav-tab px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold transition flex items-center gap-1.5">
-              Counter POS
-              <span id="nav-cart-badge" class="hidden px-1.5 py-0.2 text-xs font-bold rounded-full bg-orange-600 text-white">0</span>
+          <!-- Center: Desktop Navigation Tabs -->
+          <nav class="hidden lg:flex items-center gap-1 bg-stone-100 dark:bg-stone-800/80 p-1 rounded-xl border border-stone-200/70 dark:border-stone-700/60" aria-label="Main Navigation">
+            <button id="nav-dashboard" data-roles="admin" onclick="switchTab('dashboard')" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap">Dashboard</button>
+            <button id="nav-pos" data-roles="cashier,shop_manager,admin" onclick="switchTab('pos')" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap flex items-center gap-1.5">
+              <span>Counter POS</span>
+              <span id="nav-cart-badge" class="hidden px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-amber-600 text-white leading-none">0</span>
             </button>
-            <button id="nav-inventory" data-roles="admin" onclick="switchTab('inventory')" class="nav-tab px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold transition flex items-center gap-1.5">
-              Inventory
-              <span id="nav-low-stock-badge" class="hidden px-1.5 py-0.2 text-xs font-bold rounded-full bg-rose-600 text-white">0</span>
+            <button id="nav-inventory" data-roles="admin" onclick="switchTab('inventory')" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap flex items-center gap-1.5">
+              <span>Inventory</span>
+              <span id="nav-low-stock-badge" class="hidden px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-rose-700 text-white leading-none">0</span>
             </button>
-            <button id="nav-stockin" data-roles="admin" onclick="switchTab('stockin')" class="nav-tab px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold transition">Stock In</button>
-            <button id="nav-sales" data-roles="shop_manager,admin" onclick="switchTab('sales')" class="nav-tab px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold transition">Sales & Credit</button>
-            <button id="nav-users" data-roles="admin" onclick="switchTab('users')" class="nav-tab px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold transition">Users</button>
+            <button id="nav-stockin" data-roles="admin" onclick="switchTab('stockin')" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap">Stock In</button>
+            <button id="nav-sales" data-roles="shop_manager,admin" onclick="switchTab('sales')" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap">Sales & Credit</button>
+            <button id="nav-users" data-roles="admin" onclick="switchTab('users')" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap">Users</button>
           </nav>
 
-          <!-- Global Controls -->
+          <!-- Right: User Pill + DB Status + Theme + Sign Out -->
           <div class="flex items-center gap-2 shrink-0">
-            <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
-              <span id="header-role-badge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase">Role</span>
-              <span id="header-user-name" class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate max-w-[130px]">User</span>
+            <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700/80">
+              <span id="header-role-badge" class="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase">Role</span>
+              <span id="header-user-name" class="text-xs font-medium text-stone-800 dark:text-stone-200 truncate max-w-[120px]">User</span>
             </div>
 
-            <button id="btn-header-supabase-cfg" type="button" data-roles="admin" onclick="window.openSupabaseConfigModal && window.openSupabaseConfigModal()" title="Configure Supabase Connection & SQL" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-              <span id="header-db-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <button id="btn-header-supabase-cfg" type="button" data-roles="admin" onclick="window.openSupabaseConfigModal && window.openSupabaseConfigModal()" title="Configure Supabase Connection & SQL" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 border border-stone-200/70 dark:border-stone-700 transition whitespace-nowrap">
+              <span id="header-db-dot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
               <span id="header-db-label">Supabase Live</span>
             </button>
 
-            <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 border border-stone-200/70 dark:border-stone-700 transition">
               <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
               </svg>
@@ -340,8 +338,8 @@
               </svg>
             </button>
 
-            <button onclick="logoutUser()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 transition">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <button onclick="logoutUser()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white hover:bg-stone-100 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-stone-700 transition whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
               <span class="hidden sm:inline">Sign Out</span>
             </button>
           </div>
@@ -350,27 +348,25 @@
     </header>
 
     <!-- Main Content Container -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 lg:pb-8">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10">
 
       <!-- =================================================================== -->
       <!-- SCREEN 1: DASHBOARD (ADMIN ONLY)                                    -->
       <!-- =================================================================== -->
       <section id="screen-dashboard" class="space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-stone-900 p-5 rounded-2xl border border-stone-200 dark:border-stone-800">
           <div>
-            <h1 class="text-base sm:text-lg font-bold">Arbaminch Branch Operations Overview</h1>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Monitor live yard inventory, low-stock alerts, and daily sales performance.</p>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">Arbaminch Branch Overview</h1>
+            <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">Live yard inventory, reorder thresholds, and daily counter sales.</p>
           </div>
-          <div class="grid grid-cols-3 sm:flex items-center gap-2">
-            <button onclick="switchTab('pos')" class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-              <span>New Sale</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="switchTab('pos')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold transition">
+              <span>+ New Sale</span>
             </button>
-            <button onclick="switchTab('stockin')" class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <button onclick="switchTab('stockin')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-800 dark:hover:bg-stone-700 text-white text-xs sm:text-sm font-medium transition">
               <span>Stock In</span>
             </button>
-            <button onclick="openAddMaterialModal()" class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <button onclick="openAddMaterialModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 dark:bg-stone-900 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm font-medium transition">
               <span>+ Material</span>
             </button>
           </div>
@@ -378,50 +374,50 @@
 
         <!-- KPI Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today's Gross Sales</p>
-            <p id="kpi-today-sales" class="text-xl sm:text-2xl font-extrabold font-mono mt-1.5 text-slate-900 dark:text-white">ETB 0.00</p>
-            <p id="kpi-today-count" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">0 transactions today</p>
+          <div class="bg-white dark:bg-stone-900 p-5 rounded-2xl border border-stone-200 dark:border-stone-800">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Today's Gross Sales</p>
+            <p id="kpi-today-sales" class="text-xl sm:text-2xl font-bold font-mono mt-1.5 text-stone-900 dark:text-white">ETB 0.00</p>
+            <p id="kpi-today-count" class="text-xs text-stone-500 dark:text-stone-400 mt-1">0 transactions today</p>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Low / Out of Stock</p>
-            <p id="kpi-low-stock" class="text-xl sm:text-2xl font-extrabold font-mono mt-1.5 text-rose-600 dark:text-rose-400">0 Items</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">At or below reorder threshold</p>
+          <div class="bg-white dark:bg-stone-900 p-5 rounded-2xl border border-stone-200 dark:border-stone-800">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Low / Out of Stock</p>
+            <p id="kpi-low-stock" class="text-xl sm:text-2xl font-bold font-mono mt-1.5 text-rose-700 dark:text-rose-400">0 Items</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">At or below reorder level</p>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Yard Inventory Value (Cost)</p>
-            <p id="kpi-stock-value" class="text-xl sm:text-2xl font-extrabold font-mono mt-1.5 text-slate-900 dark:text-white">ETB 0.00</p>
-            <p id="kpi-total-skus" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 active SKUs tracked</p>
+          <div class="bg-white dark:bg-stone-900 p-5 rounded-2xl border border-stone-200 dark:border-stone-800">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Yard Value (Cost)</p>
+            <p id="kpi-stock-value" class="text-xl sm:text-2xl font-bold font-mono mt-1.5 text-stone-900 dark:text-white">ETB 0.00</p>
+            <p id="kpi-total-skus" class="text-xs text-stone-500 dark:text-stone-400 mt-1">0 active SKUs tracked</p>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Contractor Credit Due</p>
-            <p id="kpi-credit-due" class="text-xl sm:text-2xl font-extrabold font-mono mt-1.5 text-amber-600 dark:text-amber-400">ETB 0.00</p>
-            <button onclick="switchTab('sales', 'unpaid')" class="text-xs text-orange-600 dark:text-orange-400 font-semibold hover:underline mt-1">View unpaid balances →</button>
+          <div class="bg-white dark:bg-stone-900 p-5 rounded-2xl border border-stone-200 dark:border-stone-800">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Contractor Credit Due</p>
+            <p id="kpi-credit-due" class="text-xl sm:text-2xl font-bold font-mono mt-1.5 text-amber-700 dark:text-amber-400">ETB 0.00</p>
+            <button onclick="switchTab('sales', 'unpaid')" class="text-xs text-amber-700 dark:text-amber-400 font-medium hover:underline mt-1">View unpaid balances →</button>
           </div>
         </div>
 
         <!-- Two-Column Operational Feeds -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div class="lg:col-span-7 bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+            <div class="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-                <h2 class="font-bold text-base">Low-Stock Reorder Queue</h2>
+                <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                <h2 class="font-semibold text-sm sm:text-base">Low-Stock Reorder Queue</h2>
               </div>
-              <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Sorted by urgency</span>
+              <span class="text-xs text-stone-400 hidden sm:inline">Sorted by urgency</span>
             </div>
-            <div id="dashboard-low-stock-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+            <div id="dashboard-low-stock-list" class="divide-y divide-stone-100 dark:divide-stone-800"></div>
           </div>
 
-          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <h2 class="font-bold text-base">Recent Stock Movements</h2>
-              <button onclick="switchTab('inventory')" class="text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline">Full Catalog →</button>
+          <div class="lg:col-span-5 bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+            <div class="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+              <h2 class="font-semibold text-sm sm:text-base">Recent Stock Movements</h2>
+              <button onclick="switchTab('inventory')" class="text-xs font-medium text-amber-700 dark:text-amber-400 hover:underline">Full Catalog →</button>
             </div>
-            <div id="dashboard-recent-movements" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[420px] overflow-y-auto"></div>
+            <div id="dashboard-recent-movements" class="divide-y divide-stone-100 dark:divide-stone-800 max-h-[420px] overflow-y-auto"></div>
           </div>
         </div>
       </section>
@@ -432,91 +428,91 @@
       <section id="screen-pos" class="hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-7 space-y-4">
-            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="bg-white dark:bg-stone-900 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-3">
               <div class="relative">
-                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
                 </svg>
-                <input id="pos-search-input" type="text" oninput="renderPOSMaterials()" placeholder="Search material, spec (e.g. 12mm, 42.5N), or SKU..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-orange-500 focus:bg-white dark:focus:bg-slate-900 text-sm focus:outline-none transition" />
+                <input id="pos-search-input" type="text" oninput="renderPOSMaterials()" placeholder="Search material, spec (e.g. 12mm, 42.5N), or SKU..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800/80 border border-transparent focus:border-amber-600 focus:bg-white dark:focus:bg-stone-900 text-sm focus:outline-none transition" />
               </div>
-              <div id="pos-category-chips" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+              <div id="pos-category-chips" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
             </div>
 
             <div id="pos-materials-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
 
-          <div id="pos-checkout-panel" class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden lg:sticky lg:top-20">
-            <div class="px-5 py-4 bg-slate-900 text-white dark:bg-slate-800 flex items-center justify-between">
+          <div id="pos-checkout-panel" class="lg:col-span-5 bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden lg:sticky lg:top-20">
+            <div class="px-5 py-4 bg-stone-900 text-white dark:bg-stone-950 border-b border-stone-800 flex items-center justify-between">
               <div>
-                <h2 class="font-bold text-base">Current Counter Order</h2>
-                <p class="text-xs text-slate-300">Cashier: <span id="pos-cashier-label" class="font-semibold text-white">Staff</span></p>
+                <h2 class="font-semibold text-sm sm:text-base">Current Counter Order</h2>
+                <p class="text-xs text-stone-400">Cashier: <span id="pos-cashier-label" class="font-medium text-stone-200">Staff</span></p>
               </div>
-              <button onclick="clearCart()" class="text-xs text-slate-300 hover:text-white underline">Clear Cart</button>
+              <button onclick="clearCart()" class="text-xs text-stone-400 hover:text-white underline">Clear Cart</button>
             </div>
 
             <div id="pos-receipt-notice" class="hidden px-5 py-2.5 text-xs font-medium border-b"></div>
 
-            <div id="pos-cart-items" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[300px] overflow-y-auto px-5"></div>
+            <div id="pos-cart-items" class="divide-y divide-stone-100 dark:divide-stone-800 max-h-[300px] overflow-y-auto px-5"></div>
 
-            <div class="p-4 sm:p-5 bg-slate-50/80 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="p-4 sm:p-5 bg-stone-50/80 dark:bg-stone-900/60 border-t border-stone-200 dark:border-stone-800 space-y-4">
               <div class="space-y-1.5 text-xs">
-                <div class="flex justify-between text-slate-500 dark:text-slate-400">
+                <div class="flex justify-between text-stone-500 dark:text-stone-400">
                   <span>Receipt-Eligible Subtotal (Excl. VAT)</span>
-                  <span id="pos-receipt-subtotal" class="font-mono font-semibold">ETB 0.00</span>
+                  <span id="pos-receipt-subtotal" class="font-mono font-medium">ETB 0.00</span>
                 </div>
-                <div class="flex justify-between text-slate-500 dark:text-slate-400">
+                <div class="flex justify-between text-stone-500 dark:text-stone-400">
                   <span>ERCA VAT (15% on Receipt Items)</span>
-                  <span id="pos-vat-amount" class="font-mono font-semibold">ETB 0.00</span>
+                  <span id="pos-vat-amount" class="font-mono font-medium">ETB 0.00</span>
                 </div>
-                <div id="pos-non-receipt-row" class="hidden flex justify-between text-amber-700 dark:text-amber-400">
+                <div id="pos-non-receipt-row" class="hidden flex justify-between text-stone-600 dark:text-stone-300">
                   <span>Non-Receipt Items (No Fiscal Invoice)</span>
-                  <span id="pos-non-receipt-subtotal" class="font-mono font-semibold">ETB 0.00</span>
+                  <span id="pos-non-receipt-subtotal" class="font-mono font-medium">ETB 0.00</span>
                 </div>
-                <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex items-baseline justify-between">
-                  <span class="text-sm font-bold text-slate-700 dark:text-slate-200">Grand Total Payable</span>
-                  <span id="pos-cart-total" class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white">ETB 0.00</span>
+                <div class="pt-2 border-t border-stone-200 dark:border-stone-700 flex items-baseline justify-between">
+                  <span class="text-sm font-semibold text-stone-800 dark:text-stone-200">Grand Total Payable</span>
+                  <span id="pos-cart-total" class="text-xl font-bold font-mono text-stone-900 dark:text-white">ETB 0.00</span>
                 </div>
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Payment Status</label>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5">Payment Status</label>
                 <div class="grid grid-cols-3 gap-2">
-                  <button type="button" id="pay-btn-paid" onclick="setPaymentStatus('paid')" class="pay-status-btn py-2 px-2 rounded-xl text-xs font-bold border transition">Paid Full</button>
-                  <button type="button" id="pay-btn-partial" onclick="setPaymentStatus('partial')" class="pay-status-btn py-2 px-2 rounded-xl text-xs font-bold border transition">Partial</button>
-                  <button type="button" id="pay-btn-unpaid" onclick="setPaymentStatus('unpaid')" class="pay-status-btn py-2 px-2 rounded-xl text-xs font-bold border transition">Credit</button>
+                  <button type="button" id="pay-btn-paid" onclick="setPaymentStatus('paid')" class="pay-status-btn py-2 px-2 rounded-xl text-xs font-semibold border transition">Paid Full</button>
+                  <button type="button" id="pay-btn-partial" onclick="setPaymentStatus('partial')" class="pay-status-btn py-2 px-2 rounded-xl text-xs font-semibold border transition">Partial</button>
+                  <button type="button" id="pay-btn-unpaid" onclick="setPaymentStatus('unpaid')" class="pay-status-btn py-2 px-2 rounded-xl text-xs font-semibold border transition">Credit</button>
                 </div>
               </div>
 
               <div id="pos-partial-wrapper" class="hidden">
-                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Amount Paid Now (Deposit ETB)</label>
-                <input id="pos-amount-paid" type="number" min="0" step="0.01" placeholder="Enter deposit amount..." class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1">Amount Paid Now (Deposit ETB)</label>
+                <input id="pos-amount-paid" type="number" min="0" step="0.01" placeholder="Enter deposit amount..." class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-600/40" />
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Customer / Contractor</label>
-                  <input id="pos-customer-name" type="text" placeholder="Walk-in or Contractor Name" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                  <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1">Customer / Contractor</label>
+                  <input id="pos-customer-name" type="text" placeholder="Walk-in or Contractor Name" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-xs focus:outline-none focus:ring-2 focus:ring-amber-600/40" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Customer TIN (10 Digits)</label>
-                  <input id="pos-customer-tin" type="text" maxlength="10" inputmode="numeric" placeholder="e.g., 0019482716" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                  <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1">Customer TIN (10 Digits)</label>
+                  <input id="pos-customer-tin" type="text" maxlength="10" inputmode="numeric" placeholder="e.g., 0019482716" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-600/40" />
                 </div>
               </div>
 
-              <button id="btn-complete-sale" onclick="completeSale()" class="w-full py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <button id="btn-complete-sale" onclick="completeSale()" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                 <span id="btn-complete-sale-label">Complete Sale</span>
               </button>
             </div>
           </div>
         </div>
 
-        <div id="mobile-pos-bar" class="fixed bottom-0 inset-x-0 z-20 lg:hidden bg-slate-900 text-white px-4 py-3 border-t border-slate-800 flex items-center justify-between gap-3 shadow-xl">
+        <div id="mobile-pos-bar" class="fixed bottom-0 inset-x-0 z-20 lg:hidden bg-stone-900 text-white px-4 py-3 border-t border-stone-800 flex items-center justify-between gap-3">
           <div>
-            <p class="text-[11px] text-slate-400"><span id="mobile-pos-count">0 items</span> in cart</p>
-            <p id="mobile-pos-total" class="text-base font-extrabold font-mono">ETB 0.00</p>
+            <p class="text-[11px] text-stone-400"><span id="mobile-pos-count">0 items</span> in cart</p>
+            <p id="mobile-pos-total" class="text-base font-bold font-mono">ETB 0.00</p>
           </div>
-          <button onclick="scrollToCheckout()" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm">
+          <button onclick="scrollToCheckout()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">
             Review & Checkout ↓
           </button>
         </div>
@@ -526,30 +522,29 @@
       <!-- SCREEN 3: MATERIALS INVENTORY & CATALOG (ADMIN ONLY)                -->
       <!-- =================================================================== -->
       <section id="screen-inventory" class="hidden space-y-5">
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="bg-white dark:bg-stone-900 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex flex-1 flex-wrap items-center gap-2.5">
-            <input id="inv-search" type="text" oninput="renderInventoryTable()" placeholder="Filter by material name, SKU, or spec..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
-            <select id="inv-category-filter" onchange="renderInventoryTable()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium focus:outline-none">
+            <input id="inv-search" type="text" oninput="renderInventoryTable()" placeholder="Filter by material name, SKU, or spec..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800/80 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40" />
+            <select id="inv-category-filter" onchange="renderInventoryTable()" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800/80 text-sm font-medium focus:outline-none">
               <option value="All">All Categories</option>
             </select>
-            <select id="inv-status-filter" onchange="renderInventoryTable()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium focus:outline-none">
+            <select id="inv-status-filter" onchange="renderInventoryTable()" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800/80 text-sm font-medium focus:outline-none">
               <option value="all">All Stock Levels</option>
               <option value="low">Low / Out of Stock</option>
               <option value="receipt">Purchased With Receipt</option>
               <option value="no_receipt">Purchased Without Receipt</option>
             </select>
           </div>
-          <button onclick="openAddMaterialModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            Add Material
+          <button onclick="openAddMaterialModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition shrink-0">
+            <span>+ Add Material</span>
           </button>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <tr class="border-b border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-800/50 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
                   <th class="py-3.5 px-4">SKU & Material</th>
                   <th class="py-3.5 px-4">Category</th>
                   <th class="py-3.5 px-4">Receipt Status</th>
@@ -560,7 +555,7 @@
                   <th class="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody id="inventory-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+              <tbody id="inventory-table-body" class="divide-y divide-stone-100 dark:divide-stone-800 text-sm"></tbody>
             </table>
           </div>
         </div>
@@ -570,37 +565,37 @@
       <!-- SCREEN 4: SUPPLIER STOCK IN (ADMIN ONLY)                            -->
       <!-- =================================================================== -->
       <section id="screen-stockin" class="hidden max-w-4xl mx-auto space-y-5">
-        <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div class="bg-white dark:bg-stone-900 p-5 sm:p-6 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-4">
             <div>
-              <h2 class="text-lg font-bold">Record Supplier Delivery (Stock In)</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Add incoming materials to Arbaminch yard inventory and update latest purchase costs.</p>
+              <h2 class="text-base sm:text-lg font-bold">Record Supplier Delivery (Stock In)</h2>
+              <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Add incoming materials to Arbaminch yard inventory and update latest purchase costs.</p>
             </div>
-            <button onclick="addStockInRow()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition self-start sm:self-auto">
+            <button onclick="addStockInRow()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-xs font-semibold transition self-start sm:self-auto">
               + Add Another Line
             </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Supplier Invoice / Waybill # *</label>
-              <input id="stockin-ref" type="text" placeholder="e.g., SUP-INV-8841" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1">Supplier Invoice / Waybill # *</label>
+              <input id="stockin-ref" type="text" placeholder="e.g., SUP-INV-8841" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-600/40" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Supplier Name</label>
-              <input id="stockin-supplier" type="text" placeholder="e.g., Mugher Cement / Abyssinia Steel" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1">Supplier Name</label>
+              <input id="stockin-supplier" type="text" placeholder="e.g., Mugher Cement / Abyssinia Steel" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40" />
             </div>
           </div>
 
           <div id="stockin-rows-container" class="space-y-3"></div>
 
-          <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="text-sm text-slate-500 dark:text-slate-400">
-              Total Restock Cost: <span id="stockin-total-cost" class="font-mono font-bold text-slate-900 dark:text-white text-base">ETB 0.00</span>
+          <div class="pt-4 border-t border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-stone-500 dark:text-stone-400">
+              Total Restock Cost: <span id="stockin-total-cost" class="font-mono font-bold text-stone-900 dark:text-white text-base">ETB 0.00</span>
             </div>
             <div class="flex items-center gap-2.5 w-full sm:w-auto">
-              <button type="button" onclick="resetStockInForm()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-sm font-semibold transition">Reset</button>
-              <button type="button" onclick="submitStockIn()" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+              <button type="button" onclick="resetStockInForm()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 text-sm font-medium transition">Reset</button>
+              <button type="button" onclick="submitStockIn()" class="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition">
                 Save Stock In
               </button>
             </div>
@@ -612,26 +607,26 @@
       <!-- SCREEN 5: SALES & CONTRACTOR CREDIT LEDGER (SHOP MANAGER & ADMIN)   -->
       <!-- =================================================================== -->
       <section id="screen-sales" class="hidden space-y-5">
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="setSalesFilter('all')" id="sales-filter-all" class="sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">All Transactions</button>
-            <button onclick="setSalesFilter('unpaid')" id="sales-filter-unpaid" class="sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">Unpaid / Partial Credit</button>
-            <button onclick="setSalesFilter('fiscal')" id="sales-filter-fiscal" class="sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">ERCA Fiscal Receipts</button>
-            <button onclick="setSalesFilter('non_receipt')" id="sales-filter-non_receipt" class="sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">Non-Receipt Sales</button>
+        <div class="bg-white dark:bg-stone-900 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setSalesFilter('all')" id="sales-filter-all" class="sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">All Transactions</button>
+            <button onclick="setSalesFilter('unpaid')" id="sales-filter-unpaid" class="sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">Unpaid / Partial Credit</button>
+            <button onclick="setSalesFilter('fiscal')" id="sales-filter-fiscal" class="sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">ERCA Fiscal Receipts</button>
+            <button onclick="setSalesFilter('non_receipt')" id="sales-filter-non_receipt" class="sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">Non-Receipt Sales</button>
           </div>
           <div class="flex items-center gap-2">
-            <label for="sales-cashier-filter" class="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">Cashier:</label>
-            <select id="sales-cashier-filter" onchange="setSalesCashierFilter(this.value)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold focus:outline-none">
+            <label for="sales-cashier-filter" class="text-xs font-medium text-stone-500 dark:text-stone-400 shrink-0">Cashier:</label>
+            <select id="sales-cashier-filter" onchange="setSalesCashierFilter(this.value)" class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800/80 text-xs font-medium focus:outline-none">
               <option value="all">All Cashiers</option>
             </select>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <tr class="border-b border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-800/50 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
                   <th class="py-3.5 px-4">FS No / Reference</th>
                   <th class="py-3.5 px-4">Date & Time</th>
                   <th class="py-3.5 px-4">Cashier</th>
@@ -642,7 +637,7 @@
                   <th class="py-3.5 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody id="sales-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+              <tbody id="sales-table-body" class="divide-y divide-stone-100 dark:divide-stone-800 text-sm"></tbody>
             </table>
           </div>
         </div>
@@ -652,22 +647,21 @@
       <!-- SCREEN 6: USER MANAGEMENT (ADMIN ONLY)                              -->
       <!-- =================================================================== -->
       <section id="screen-users" class="hidden space-y-5">
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-white dark:bg-stone-900 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-bold">Branch Staff & Role Access</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage Cashiers, Shop Managers, and Admins. New users created with a temporary password will be prompted to set their own password on first sign-in.</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Manage Cashiers, Shop Managers, and Admins. New users created with a temporary password will be prompted to set their own password on first sign-in.</p>
           </div>
-          <button onclick="openAddUserModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold shadow-sm transition shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            Add New User
+          <button onclick="openAddUserModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition shrink-0">
+            <span>+ Add New User</span>
           </button>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <tr class="border-b border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-800/50 text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
                   <th class="py-3.5 px-4">Staff ID & Name</th>
                   <th class="py-3.5 px-4">Email & Phone</th>
                   <th class="py-3.5 px-4">Role</th>
@@ -675,7 +669,7 @@
                   <th class="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody id="users-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+              <tbody id="users-table-body" class="divide-y divide-stone-100 dark:divide-stone-800 text-sm"></tbody>
             </table>
           </div>
         </div>
@@ -690,22 +684,22 @@
   <!-- ===================================================================== -->
   <!-- MODAL 1: ADD / EDIT MATERIAL                                          -->
   <!-- ===================================================================== -->
-  <div id="modal-add-material" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full shadow-2xl overflow-hidden my-auto">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="modal-add-material" class="fixed inset-0 z-50 hidden bg-stone-950/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-lg w-full overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
         <h3 id="modal-material-title" class="font-bold text-base">Add New Construction Material</h3>
-        <button onclick="closeModal('modal-add-material')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+        <button onclick="closeModal('modal-add-material')" class="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">✕</button>
       </div>
       <form id="form-add-material" onsubmit="handleSaveMaterial(event)" class="p-6 space-y-4">
         <input type="hidden" id="edit-mat-id" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">SKU / Code *</label>
-            <input id="new-mat-sku" required placeholder="e.g., CEM-003" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono uppercase" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">SKU / Code *</label>
+            <input id="new-mat-sku" required placeholder="e.g., CEM-003" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-mono uppercase" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Category *</label>
-            <select id="new-mat-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Category *</label>
+            <select id="new-mat-category" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm">
               <option value="Cement & Aggregates">Cement & Aggregates</option>
               <option value="Steel & Rebar">Steel & Rebar</option>
               <option value="Roofing & Timber">Roofing & Timber</option>
@@ -717,28 +711,28 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Material Name *</label>
-            <input id="new-mat-name" required placeholder="e.g., Mugher OPC Cement" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Material Name *</label>
+            <input id="new-mat-name" required placeholder="e.g., Mugher OPC Cement" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Spec / Grade</label>
-            <input id="new-mat-spec" placeholder="e.g., 50kg / 42.5N" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Spec / Grade</label>
+            <input id="new-mat-spec" placeholder="e.g., 50kg / 42.5N" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Purchased with Receipt? *</label>
-          <select id="new-mat-receipt-eligible" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+          <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Purchased with Receipt? *</label>
+          <select id="new-mat-receipt-eligible" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium">
             <option value="true">Yes - With Receipt (VAT/ERCA Eligible)</option>
             <option value="false">No - Without Receipt (Non-Receipt Sale)</option>
           </select>
-          <p class="text-[11px] text-slate-400 mt-1">Items marked "Without Receipt" will deduct stock on sale without generating a fiscal receipt.</p>
+          <p class="text-[11px] text-stone-400 mt-1">Items marked "Without Receipt" will deduct stock on sale without generating a fiscal receipt.</p>
         </div>
 
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Unit *</label>
-            <select id="new-mat-unit" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Unit *</label>
+            <select id="new-mat-unit" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm">
               <option value="bag">bag</option>
               <option value="pcs">pcs</option>
               <option value="sheet">sheet</option>
@@ -749,29 +743,29 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Cost Price *</label>
-            <input id="new-mat-cost" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Cost Price *</label>
+            <input id="new-mat-cost" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-mono" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Selling Price *</label>
-            <input id="new-mat-price" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Selling Price *</label>
+            <input id="new-mat-price" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-mono" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3" id="new-mat-stock-row">
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Opening Stock *</label>
-            <input id="new-mat-stock" type="number" step="0.001" min="0" required value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Opening Stock *</label>
+            <input id="new-mat-stock" type="number" step="0.001" min="0" required value="0" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-mono" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Reorder Alert Level *</label>
-            <input id="new-mat-reorder" type="number" step="0.001" min="0" required value="10" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Reorder Alert Level *</label>
+            <input id="new-mat-reorder" type="number" step="0.001" min="0" required value="10" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-mono" />
           </div>
         </div>
 
         <div class="pt-3 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-add-material')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
-          <button type="submit" id="btn-save-material" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold">Save Material</button>
+          <button type="button" onclick="closeModal('modal-add-material')" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-sm font-medium">Cancel</button>
+          <button type="submit" id="btn-save-material" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">Save Material</button>
         </div>
       </form>
     </div>
@@ -780,36 +774,36 @@
   <!-- ===================================================================== -->
   <!-- MODAL 2: STOCK ADJUSTMENT                                             -->
   <!-- ===================================================================== -->
-  <div id="modal-adjust-stock" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="modal-adjust-stock" class="fixed inset-0 z-50 hidden bg-stone-950/50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
         <h3 class="font-bold text-base">Stock Adjustment</h3>
-        <button onclick="closeModal('modal-adjust-stock')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+        <button onclick="closeModal('modal-adjust-stock')" class="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">✕</button>
       </div>
       <form onsubmit="handleStockAdjustment(event)" class="p-6 space-y-4">
         <input type="hidden" id="adj-material-id" />
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+        <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700">
           <p id="adj-material-name" class="font-bold text-sm"></p>
-          <p id="adj-current-stock" class="text-xs text-slate-500 mt-0.5"></p>
+          <p id="adj-current-stock" class="text-xs text-stone-500 mt-0.5"></p>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Adjustment Type</label>
-            <select id="adj-direction" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <label class="block text-xs font-medium text-stone-500 mb-1">Adjustment Type</label>
+            <select id="adj-direction" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm">
               <option value="-1">Deduct (-)</option>
               <option value="1">Add (+)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Quantity *</label>
-            <input id="adj-qty" type="number" step="0.001" min="0.001" required placeholder="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+            <label class="block text-xs font-medium text-stone-500 mb-1">Quantity *</label>
+            <input id="adj-qty" type="number" step="0.001" min="0.001" required placeholder="0" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-mono" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">Reason (Required) *</label>
-          <select id="adj-reason" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+          <label class="block text-xs font-medium text-stone-500 mb-1">Reason (Required) *</label>
+          <select id="adj-reason" required class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm">
             <option value="Damaged / Torn Packaging">Damaged / Torn Packaging</option>
             <option value="Water / Weather Damage">Water / Weather Damage</option>
             <option value="Physical Yard Count Correction">Physical Yard Count Correction</option>
@@ -819,8 +813,8 @@
         </div>
 
         <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-adjust-stock')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">Record Adjustment</button>
+          <button type="button" onclick="closeModal('modal-adjust-stock')" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-sm font-medium">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">Record Adjustment</button>
         </div>
       </form>
     </div>
@@ -829,32 +823,32 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: MATERIAL AUDIT TRAIL                                         -->
   <!-- ===================================================================== -->
-  <div id="modal-audit-trail" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="modal-audit-trail" class="fixed inset-0 z-50 hidden bg-stone-950/50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-xl w-full overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
         <div>
           <h3 id="audit-title" class="font-bold text-base">Movement Ledger</h3>
-          <p id="audit-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+          <p id="audit-subtitle" class="text-xs text-stone-500 mt-0.5"></p>
         </div>
-        <button onclick="closeModal('modal-audit-trail')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+        <button onclick="closeModal('modal-audit-trail')" class="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">✕</button>
       </div>
-      <div id="audit-list" class="p-6 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+      <div id="audit-list" class="p-6 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-800"></div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
   <!-- MODAL 4: ETHIOPIAN ERCA-APPROVED FISCAL RECEIPT MODAL                 -->
   <!-- ===================================================================== -->
-  <div id="modal-receipt" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full shadow-2xl overflow-hidden my-auto">
-      <div class="px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+  <div id="modal-receipt" class="fixed inset-0 z-50 hidden bg-stone-950/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md w-full overflow-hidden my-auto">
+      <div class="px-6 py-3.5 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between no-print">
         <h3 class="font-bold text-sm">ERCA Fiscal Cash Sales Attachment</h3>
-        <button onclick="closeModal('modal-receipt')" class="text-slate-400 hover:text-slate-600">✕</button>
+        <button onclick="closeModal('modal-receipt')" class="text-stone-400 hover:text-stone-600">✕</button>
       </div>
-      <div id="receipt-print-area" class="p-6 space-y-3 text-xs font-mono bg-white text-slate-900"></div>
-      <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 no-print">
-        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 text-xs font-bold">Print ERCA Receipt</button>
-        <button onclick="closeModal('modal-receipt')" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">Done</button>
+      <div id="receipt-print-area" class="p-6 space-y-3 text-xs font-mono bg-white text-stone-900"></div>
+      <div class="px-6 py-4 bg-stone-50 dark:bg-stone-800/60 border-t border-stone-200 dark:border-stone-800 flex justify-end gap-2 no-print">
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 dark:bg-stone-700 text-xs font-semibold">Print ERCA Receipt</button>
+        <button onclick="closeModal('modal-receipt')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Done</button>
       </div>
     </div>
   </div>
@@ -862,54 +856,54 @@
   <!-- ===================================================================== -->
   <!-- MODAL 5: ADD / EDIT USER (ADMIN ONLY)                                 -->
   <!-- ===================================================================== -->
-  <div id="modal-user" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full shadow-2xl overflow-hidden my-auto">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="modal-user" class="fixed inset-0 z-50 hidden bg-stone-950/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md w-full overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
         <h3 id="modal-user-title" class="font-bold text-base">Add Branch User</h3>
-        <button onclick="closeModal('modal-user')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+        <button onclick="closeModal('modal-user')" class="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">✕</button>
       </div>
       <form id="form-user" onsubmit="handleSaveUser(event)" class="p-6 space-y-4">
         <input type="hidden" id="edit-user-id" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Full Name *</label>
-            <input id="user-full-name" required placeholder="e.g., Hana Kebede" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Full Name *</label>
+            <input id="user-full-name" required placeholder="e.g., Hana Kebede" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Staff ID *</label>
-            <input id="user-staff-id" required placeholder="CSH-03" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono uppercase" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Staff ID *</label>
+            <input id="user-staff-id" required placeholder="CSH-03" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-mono uppercase" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Work Email *</label>
-            <input id="user-email" type="email" required placeholder="hana@shikokeb.et" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Work Email *</label>
+            <input id="user-email" type="email" required placeholder="hana@shikokeb.et" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Phone Number</label>
-            <input id="user-phone" placeholder="+251 91 234 5678" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Phone Number</label>
+            <input id="user-phone" placeholder="+251 91 234 5678" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-mono" />
           </div>
         </div>
 
         <div id="user-temp-pass-group">
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Initial / Temporary Password *</label>
-          <input id="user-temp-password" type="text" placeholder="e.g., Temp@2026" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
-          <p class="text-[11px] text-slate-400 mt-1">Staff will be required to create their own permanent password on first login.</p>
+          <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Initial / Temporary Password *</label>
+          <input id="user-temp-password" type="text" placeholder="e.g., Temp@2026" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-mono" />
+          <p class="text-[11px] text-stone-400 mt-1">Staff will be required to create their own permanent password on first login.</p>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Role *</label>
-            <select id="user-role" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Role *</label>
+            <select id="user-role" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium">
               <option value="cashier">Cashier (POS Only)</option>
               <option value="shop_manager">Shop Manager (POS + Sales)</option>
               <option value="admin">Admin (Full Access)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Account Status</label>
-            <select id="user-active" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+            <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Account Status</label>
+            <select id="user-active" class="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium">
               <option value="true">Active</option>
               <option value="false">Inactive</option>
             </select>
@@ -917,8 +911,8 @@
         </div>
 
         <div class="pt-3 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold">Save User</button>
+          <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-sm font-medium">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">Save User</button>
         </div>
       </form>
     </div>
@@ -927,42 +921,42 @@
   <!-- ===================================================================== -->
   <!-- MODAL 6: SUPABASE CONNECTION & SQL SCHEMA SETUP                       -->
   <!-- ===================================================================== -->
-  <div id="modal-supabase-config" class="fixed inset-0 z-[100] hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full shadow-2xl overflow-hidden my-auto">
-      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="modal-supabase-config" class="fixed inset-0 z-[100] hidden bg-stone-950/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-lg w-full overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
         <div>
           <h3 class="font-bold text-base">Supabase Database & Auth Configuration</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Connected to your Supabase project.</p>
+          <p class="text-xs text-stone-500 mt-0.5">Connected to your Supabase project.</p>
         </div>
-        <button onclick="closeModal('modal-supabase-config')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+        <button onclick="closeModal('modal-supabase-config')" class="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">✕</button>
       </div>
       <form onsubmit="saveSupabaseConfig(event)" class="p-6 space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Supabase Project URL</label>
-          <input id="cfg-supabase-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+          <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Supabase Project URL</label>
+          <input id="cfg-supabase-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-mono" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Supabase Publishable / Anon Key</label>
-          <input id="cfg-supabase-anon" type="text" placeholder="sb_publishable_..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+          <label class="block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1">Supabase Publishable / Anon Key</label>
+          <input id="cfg-supabase-anon" type="text" placeholder="sb_publishable_..." class="w-full px-3.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-mono" />
         </div>
 
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold">Supabase PostgreSQL Schema & RPC</span>
-            <button type="button" onclick="copySupabaseSQL()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+            <span class="text-xs font-semibold">Supabase PostgreSQL Schema & RPC</span>
+            <button type="button" onclick="copySupabaseSQL()" class="px-3 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-700 text-white text-[11px] font-semibold transition">
               Copy SQL Setup
             </button>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
             Paste the copied SQL into your Supabase <strong>SQL Editor</strong> to create <code>profiles</code>, <code>materials</code>, <code>sales</code>, <code>sale_items</code>, <code>stock_movements</code>, Row-Level Security policies, and the transactional <code>create_pos_sale</code> RPC function.
           </p>
         </div>
 
         <div class="pt-2 flex items-center justify-between gap-2">
-          <button type="button" onclick="disconnectSupabase()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">Use Local Sandbox</button>
+          <button type="button" onclick="disconnectSupabase()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 text-xs font-medium text-stone-600 dark:text-stone-300">Use Local Sandbox</button>
           <div class="flex gap-2">
-            <button type="button" onclick="closeModal('modal-supabase-config')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">Save & Connect</button>
+            <button type="button" onclick="closeModal('modal-supabase-config')" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-medium">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Save & Connect</button>
           </div>
         </div>
       </form>
@@ -1022,15 +1016,15 @@
       if (isSupabaseLive) {
         if (authPill) {
           authPill.textContent = 'Supabase Live DB';
-          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300';
+          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-200/80 text-stone-800 dark:bg-stone-800 dark:text-stone-200 border border-stone-300/60 dark:border-stone-700';
         }
         if (quickBox) quickBox.classList.add('hidden');
-        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-emerald-600';
         if (headerLabel) headerLabel.textContent = 'Supabase Live';
       } else {
         if (authPill) {
           authPill.textContent = 'Local Sandbox Mode';
-          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300';
+          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-200/70 dark:border-amber-900/60';
         }
         if (quickBox) quickBox.classList.remove('hidden');
         if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-amber-500';
@@ -1239,11 +1233,11 @@
       if (!container) return;
       const el = document.createElement('div');
       const bg = type === 'error'
-        ? 'bg-rose-600 text-white'
+        ? 'bg-rose-700 text-white'
         : type === 'warning'
-        ? 'bg-amber-600 text-white'
-        : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
-      el.className = `${bg} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold pointer-events-auto transition-all duration-200`;
+        ? 'bg-amber-700 text-white'
+        : 'bg-stone-900 dark:bg-stone-800 text-white border border-stone-700';
+      el.className = `${bg} px-4 py-3 rounded-xl text-xs font-medium pointer-events-auto transition-all duration-200`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
@@ -1286,9 +1280,9 @@
     }
 
     function getRoleBadgeClass(role) {
-      if (role === 'admin') return 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300';
-      if (role === 'shop_manager') return 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300';
-      return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300';
+      if (role === 'admin') return 'bg-stone-200 text-stone-800 dark:bg-stone-700 dark:text-stone-100';
+      if (role === 'shop_manager') return 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200';
+      return 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300';
     }
 
     function canAccessTab(tab, role) {
@@ -1337,11 +1331,11 @@
       const tabFt = document.getElementById('auth-tab-firsttime');
       if (tabLogin && tabFt) {
         tabLogin.className = view === 'login'
-          ? 'py-3 text-xs font-bold border-b-2 border-orange-600 text-orange-600 dark:text-orange-400'
-          : 'py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+          ? 'py-3 text-xs font-semibold border-b-2 border-amber-600 text-amber-700 dark:text-amber-400'
+          : 'py-3 text-xs font-semibold border-b-2 border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-200';
         tabFt.className = view === 'firsttime'
-          ? 'py-3 text-xs font-bold border-b-2 border-orange-600 text-orange-600 dark:text-orange-400'
-          : 'py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+          ? 'py-3 text-xs font-semibold border-b-2 border-amber-600 text-amber-700 dark:text-amber-400'
+          : 'py-3 text-xs font-semibold border-b-2 border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-200';
       }
     }
 
@@ -1682,15 +1676,15 @@
         const navBtn = document.getElementById(`nav-${t}`);
         if (navBtn) {
           navBtn.className = t === tab
-            ? 'nav-tab px-3 py-1.5 rounded-lg text-xs xl:text-sm font-bold bg-white dark:bg-slate-900 text-orange-600 dark:text-orange-400 shadow-xs transition flex items-center gap-1.5'
-            : 'nav-tab px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1.5';
+            ? 'nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-stone-900 text-stone-900 dark:text-white border border-stone-200/80 dark:border-stone-700 transition whitespace-nowrap flex items-center gap-1.5'
+            : 'nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1.5';
         }
 
         const mobBtn = document.getElementById(`mob-nav-${t}`);
         if (mobBtn) {
           mobBtn.className = t === tab
-            ? 'mob-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 transition'
-            : 'mob-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+            ? 'mob-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-white transition'
+            : 'mob-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition';
         }
       });
 
@@ -1731,25 +1725,25 @@
 
       const lowListEl = document.getElementById('dashboard-low-stock-list');
       if (lowStockItems.length === 0) {
-        lowListEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">All materials are stocked above reorder thresholds.</div>`;
+        lowListEl.innerHTML = `<div class="p-8 text-center text-sm text-stone-400">All materials are stocked above reorder thresholds.</div>`;
       } else {
         lowListEl.innerHTML = lowStockItems.map(m => {
           const isOut = m.current_stock <= 0;
           return `
-            <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+            <div class="p-4 flex items-center justify-between gap-3 hover:bg-stone-50 dark:hover:bg-stone-800/40 transition">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-bold text-sm truncate">${m.name}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isOut ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'}">
+                  <span class="font-semibold text-sm truncate">${m.name}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${isOut ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300'}">
                     ${isOut ? 'OUT OF STOCK' : 'LOW STOCK'}
                   </span>
                 </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  In Yard: <strong class="font-mono text-slate-800 dark:text-slate-200">${formatQty(m.current_stock)} ${m.unit}</strong> (Min: ${formatQty(m.reorder_level)} ${m.unit})
+                <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                  In Yard: <strong class="font-mono text-stone-800 dark:text-stone-200">${formatQty(m.current_stock)} ${m.unit}</strong> (Min: ${formatQty(m.reorder_level)} ${m.unit})
                 </p>
               </div>
-              <button onclick="prefillRestock(${m.id})" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 shadow-xs transition">
-                Restock Now
+              <button onclick="prefillRestock(${m.id})" class="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-700 text-white text-xs font-semibold shrink-0 transition">
+                Restock
               </button>
             </div>
           `;
@@ -1759,27 +1753,27 @@
       const movEl = document.getElementById('dashboard-recent-movements');
       const recentMovs = [...state.movements].slice(0, 12);
       if (recentMovs.length === 0) {
-        movEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No stock movements recorded yet.</div>`;
+        movEl.innerHTML = `<div class="p-8 text-center text-sm text-stone-400">No stock movements recorded yet.</div>`;
       } else {
         movEl.innerHTML = recentMovs.map(mv => {
           const mat = state.materials.find(m => m.id === mv.material_id);
           const isPositive = mv.quantity_delta > 0;
           const badgeColor = mv.movement_type === 'stock_in'
-            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+            ? 'bg-stone-200/80 text-stone-800 dark:bg-stone-800 dark:text-stone-200'
             : mv.movement_type === 'stock_out'
-            ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300'
-            : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300';
+            ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200'
+            : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300';
 
           return `
             <div class="p-3.5 flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${badgeColor}">${mv.movement_type.replace('_', ' ')}</span>
-                  <span class="font-semibold text-xs truncate">${mat ? mat.name : 'Material #' + mv.material_id}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${badgeColor}">${mv.movement_type.replace('_', ' ')}</span>
+                  <span class="font-medium text-xs truncate">${mat ? mat.name : 'Material #' + mv.material_id}</span>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 truncate">${mv.reason || mv.reference_code || ''} • ${formatDateTime(mv.created_at)}</p>
+                <p class="text-[11px] text-stone-400 mt-0.5 truncate">${mv.reason || mv.reference_code || ''} • ${formatDateTime(mv.created_at)}</p>
               </div>
-              <span class="font-mono text-xs font-bold shrink-0 ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+              <span class="font-mono text-xs font-semibold shrink-0 ${isPositive ? 'text-stone-800 dark:text-stone-200' : 'text-rose-700 dark:text-rose-400'}">
                 ${isPositive ? '+' : ''}${formatQty(mv.quantity_delta)} ${mat ? mat.unit : ''}
               </span>
             </div>
@@ -1795,9 +1789,9 @@
       const cats = ['All', ...new Set(state.materials.map(m => m.category))];
       document.getElementById('pos-category-chips').innerHTML = cats.map(c => `
         <button onclick="posCategory='${c}'; renderPOSCategories(); renderPOSMaterials();"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${posCategory === c
-            ? 'bg-slate-900 text-white dark:bg-orange-600'
-            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'}">
+          class="px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition ${posCategory === c
+            ? 'bg-stone-900 text-white dark:bg-amber-600'
+            : 'bg-stone-100 text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300'}">
           ${c}
         </button>
       `).join('');
@@ -1816,7 +1810,7 @@
 
       const grid = document.getElementById('pos-materials-grid');
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-400">No construction materials match your search.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white dark:bg-stone-900 p-8 rounded-2xl border border-stone-200 dark:border-stone-800 text-center text-sm text-stone-400">No construction materials match your search.</div>`;
         return;
       }
 
@@ -1825,38 +1819,38 @@
         const lowStock = m.current_stock > 0 && m.current_stock <= m.reorder_level;
         const inCart = cart.find(c => c.material_id === m.id);
         const receiptBadge = m.purchasedWithReceipt
-          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">ERCA Receipt</span>`
-          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">No Receipt</span>`;
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300">ERCA</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">No Receipt</span>`;
 
         return `
-          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border ${inCart ? 'border-orange-500 ring-1 ring-orange-500' : 'border-slate-200 dark:border-slate-800'} shadow-xs flex flex-col justify-between gap-3">
+          <div class="bg-white dark:bg-stone-900 p-4 rounded-2xl border ${inCart ? 'border-amber-600' : 'border-stone-200 dark:border-stone-800'} flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-start justify-between gap-2">
-                <span class="font-mono text-[11px] font-semibold text-slate-400">${m.sku}</span>
+                <span class="font-mono text-[11px] font-medium text-stone-400">${m.sku}</span>
                 <div class="flex items-center gap-1 flex-wrap justify-end">
                   ${receiptBadge}
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${outOfStock
-                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
+                  <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${outOfStock
+                    ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                     : lowStock
-                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-                    : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">
+                    ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300'
+                    : 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300'}">
                     ${formatQty(m.current_stock)} ${m.unit}
                   </span>
                 </div>
               </div>
-              <h3 class="font-bold text-sm mt-1.5 leading-snug">${m.name}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${m.spec || m.category}</p>
+              <h3 class="font-semibold text-sm mt-1.5 leading-snug">${m.name}</h3>
+              <p class="text-xs text-stone-500 dark:text-stone-400">${m.spec || m.category}</p>
             </div>
 
-            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="pt-2.5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between gap-2">
               <div>
-                <span class="font-mono font-extrabold text-sm text-slate-900 dark:text-white">${formatETB(m.selling_price)}</span>
-                <span class="text-[11px] text-slate-400">/ ${m.unit}</span>
+                <span class="font-mono font-bold text-sm text-stone-900 dark:text-white">${formatETB(m.selling_price)}</span>
+                <span class="text-[11px] text-stone-400">/ ${m.unit}</span>
               </div>
               <button onclick="addToCart(${m.id})" ${outOfStock ? 'disabled' : ''}
-                class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${outOfStock
-                  ? 'bg-slate-100 text-slate-400 dark:bg-slate-800 cursor-not-allowed'
-                  : 'bg-orange-600 hover:bg-orange-700 text-white shadow-xs'}">
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${outOfStock
+                  ? 'bg-stone-100 text-stone-400 dark:bg-stone-800 cursor-not-allowed'
+                  : 'bg-amber-600 hover:bg-amber-700 text-white'}">
                 ${outOfStock ? 'Out of Stock' : inCart ? `In Cart (${formatQty(inCart.quantity)}) +` : '+ Add'}
               </button>
             </div>
@@ -1923,8 +1917,8 @@
         const btn = document.getElementById(`pay-btn-${s}`);
         if (!btn) return;
         btn.className = s === status
-          ? 'pay-status-btn py-2 px-2 rounded-xl text-xs font-bold border border-orange-600 bg-orange-600 text-white shadow-xs transition'
-          : 'pay-status-btn py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+          ? 'pay-status-btn py-2 px-2 rounded-xl text-xs font-semibold border border-amber-600 bg-amber-600 text-white transition'
+          : 'pay-status-btn py-2 px-2 rounded-xl text-xs font-medium border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-300 transition';
       });
       const partialWrap = document.getElementById('pos-partial-wrapper');
       if (partialWrap) partialWrap.classList.toggle('hidden', status !== 'partial');
@@ -2025,15 +2019,15 @@
 
       noticeEl.classList.remove('hidden');
       if (hasReceiptItems && hasNonReceiptItems) {
-        noticeEl.className = 'px-5 py-2.5 text-[11px] font-medium border-b bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800';
+        noticeEl.className = 'px-5 py-2.5 text-[11px] font-medium border-b bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border-amber-200/80 dark:border-amber-900/60';
         noticeEl.textContent = 'Mixed Cart: ERCA Fiscal Receipt will include only receipt-eligible items; non-receipt items will be logged without a receipt.';
         btnSaleLabel.textContent = 'Complete Sale & Issue ERCA Receipt';
       } else if (hasReceiptItems) {
-        noticeEl.className = 'px-5 py-2.5 text-[11px] font-medium border-b bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800';
+        noticeEl.className = 'px-5 py-2.5 text-[11px] font-medium border-b bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700';
         noticeEl.textContent = 'ERCA Fiscal Receipt (with 15% VAT) will be generated upon completion.';
         btnSaleLabel.textContent = 'Complete Sale & Issue ERCA Receipt';
       } else {
-        noticeEl.className = 'px-5 py-2.5 text-[11px] font-medium border-b bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        noticeEl.className = 'px-5 py-2.5 text-[11px] font-medium border-b bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700';
         noticeEl.textContent = 'Non-Receipt Inventory: Stock will be deducted with no fiscal receipt generated.';
         btnSaleLabel.textContent = 'Complete Non-Receipt Sale';
       }
@@ -2341,34 +2335,34 @@
         const isOut = m.current_stock <= 0;
         const isLow = !isOut && m.current_stock <= m.reorder_level;
         const statusBadge = isOut
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">Out of Stock</span>`
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">Out of Stock</span>`
           : isLow
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">Low Stock</span>`
-          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">In Stock</span>`;
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">Low Stock</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300">In Stock</span>`;
 
         const receiptBadge = m.purchasedWithReceipt
-          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">With Receipt</span>`
-          : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Without Receipt</span>`;
+          ? `<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300">With Receipt</span>`
+          : `<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">Without Receipt</span>`;
 
         return `
-          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+          <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/40 transition">
             <td class="py-3.5 px-4">
               <div class="flex items-center gap-2">
-                <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${m.sku}</span>
-                <span class="font-bold">${m.name}</span>
+                <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">${m.sku}</span>
+                <span class="font-semibold">${m.name}</span>
               </div>
-              <p class="text-xs text-slate-400 mt-0.5">${m.spec || 'Standard'}</p>
+              <p class="text-xs text-stone-400 mt-0.5">${m.spec || 'Standard'}</p>
             </td>
-            <td class="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${m.category}</td>
+            <td class="py-3.5 px-4 text-xs text-stone-500 dark:text-stone-400 whitespace-nowrap">${m.category}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">${receiptBadge}</td>
-            <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-500 whitespace-nowrap">${formatETB(m.cost_price)}</td>
-            <td class="py-3.5 px-4 text-right font-mono font-bold text-xs whitespace-nowrap">${formatETB(m.selling_price)} <span class="text-slate-400 font-normal">/ ${m.unit}</span></td>
-            <td class="py-3.5 px-4 text-right font-mono font-extrabold whitespace-nowrap">${formatQty(m.current_stock)} <span class="text-xs font-normal text-slate-400">${m.unit}</span></td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs text-stone-500 whitespace-nowrap">${formatETB(m.cost_price)}</td>
+            <td class="py-3.5 px-4 text-right font-mono font-semibold text-xs whitespace-nowrap">${formatETB(m.selling_price)} <span class="text-stone-400 font-normal">/ ${m.unit}</span></td>
+            <td class="py-3.5 px-4 text-right font-mono font-bold whitespace-nowrap">${formatQty(m.current_stock)} <span class="text-xs font-normal text-stone-400">${m.unit}</span></td>
             <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge}</td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
-              <button onclick="openEditMaterialModal(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Edit</button>
-              <button onclick="openAuditTrail(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">History</button>
-              <button onclick="openAdjustModal(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 transition">Adjust</button>
+              <button onclick="openEditMaterialModal(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">Edit</button>
+              <button onclick="openAuditTrail(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">History</button>
+              <button onclick="openAdjustModal(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">Adjust</button>
             </td>
           </tr>
         `;
@@ -2771,8 +2765,8 @@
         const btn = document.getElementById(`sales-filter-${f}`);
         if (!btn) return;
         btn.className = f === salesFilter
-          ? 'sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-orange-600 transition'
-          : 'sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 transition';
+          ? 'sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-900 text-white dark:bg-amber-600 transition'
+          : 'sales-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 transition';
       });
 
       const list = state.sales.filter(s => {
@@ -2785,40 +2779,40 @@
 
       const tbody = document.getElementById('sales-table-body');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-sm text-slate-400">No sales records match this filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-sm text-stone-400">No sales records match this filter.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = list.map(s => {
         const balance = Math.max(0, s.total_amount - s.amount_paid);
         const badge = s.payment_status === 'paid'
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">Paid</span>`
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300">Paid</span>`
           : s.payment_status === 'partial'
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">Partial</span>`
-          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">Unpaid</span>`;
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">Partial</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">Unpaid</span>`;
 
         const refLabel = s.has_fiscal_receipt
-          ? `<span class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">FS-${s.fs_no}</span><p class="text-[11px] text-slate-400">${s.receipt_no}</p>`
-          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">No Receipt</span>`;
+          ? `<span class="font-mono text-xs font-semibold text-stone-900 dark:text-white">FS-${s.fs_no}</span><p class="text-[11px] text-stone-400">${s.receipt_no}</p>`
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300">No Receipt</span>`;
 
         return `
-          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+          <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/40 transition">
             <td class="py-3.5 px-4 whitespace-nowrap">${refLabel}</td>
-            <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">${formatDateTime(s.sold_at)}</td>
+            <td class="py-3.5 px-4 text-xs text-stone-500 whitespace-nowrap">${formatDateTime(s.sold_at)}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">
-              <p class="font-semibold text-xs">${s.cashier_name || 'Staff'}</p>
-              <p class="font-mono text-[11px] text-slate-400">${s.cashier_staff_id || ''}</p>
+              <p class="font-medium text-xs">${s.cashier_name || 'Staff'}</p>
+              <p class="font-mono text-[11px] text-stone-400">${s.cashier_staff_id || ''}</p>
             </td>
             <td class="py-3.5 px-4">
-              <p class="font-semibold text-xs">${s.customer_name}</p>
-              <p class="font-mono text-[11px] text-slate-400">TIN: ${s.customer_tin || 'N/A'}</p>
+              <p class="font-medium text-xs">${s.customer_name}</p>
+              <p class="font-mono text-[11px] text-stone-400">TIN: ${s.customer_tin || 'N/A'}</p>
             </td>
-            <td class="py-3.5 px-4 text-right font-mono font-bold text-xs whitespace-nowrap">${formatETB(s.total_amount)}</td>
-            <td class="py-3.5 px-4 text-right font-mono font-bold text-xs whitespace-nowrap ${balance > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatETB(balance)}</td>
+            <td class="py-3.5 px-4 text-right font-mono font-semibold text-xs whitespace-nowrap">${formatETB(s.total_amount)}</td>
+            <td class="py-3.5 px-4 text-right font-mono font-semibold text-xs whitespace-nowrap ${balance > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-stone-400'}">${formatETB(balance)}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">${badge}</td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
-              ${s.has_fiscal_receipt ? `<button onclick='openReceiptModal(${JSON.stringify(s).replace(/'/g, "&apos;")})' class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">ERCA Receipt</button>` : ''}
-              ${balance > 0 ? `<button onclick="settleSaleBalance(${s.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Settle</button>` : ''}
+              ${s.has_fiscal_receipt ? `<button onclick='openReceiptModal(${JSON.stringify(s).replace(/'/g, "&apos;")})' class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">ERCA Receipt</button>` : ''}
+              ${balance > 0 ? `<button onclick="settleSaleBalance(${s.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">Settle</button>` : ''}
             </td>
           </tr>
         `;
@@ -2854,30 +2848,30 @@
         const isCurrent = activeUser && u.id === activeUser.id;
         const needsSetup = Boolean(u.must_change_password);
         return `
-          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+          <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/40 transition">
             <td class="py-3.5 px-4">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${u.staff_id}</span>
-                <span class="font-bold">${u.full_name}</span>
-                ${isCurrent ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">You</span>` : ''}
+                <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">${u.staff_id}</span>
+                <span class="font-semibold">${u.full_name}</span>
+                ${isCurrent ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">You</span>` : ''}
               </div>
             </td>
             <td class="py-3.5 px-4 text-xs">
-              <p class="font-semibold text-slate-700 dark:text-slate-200">${u.email || '—'}</p>
-              <p class="font-mono text-slate-400">${u.phone || '—'}</p>
+              <p class="font-medium text-stone-700 dark:text-stone-200">${u.email || '—'}</p>
+              <p class="font-mono text-stone-400">${u.phone || '—'}</p>
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${getRoleBadgeClass(u.role)}">${getRoleLabel(u.role)}</span>
+              <span class="px-2.5 py-0.5 rounded text-[11px] font-medium ${getRoleBadgeClass(u.role)}">${getRoleLabel(u.role)}</span>
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap space-x-1">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${u.is_active !== false ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'}">
+              <span class="px-2 py-0.5 rounded text-[11px] font-medium ${u.is_active !== false ? 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300' : 'bg-stone-100 text-stone-400 dark:bg-stone-800/60'}">
                 ${u.is_active !== false ? 'Active' : 'Inactive'}
               </span>
-              ${needsSetup ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">First-Time Pending</span>` : ''}
+              ${needsSetup ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">First-Time Pending</span>` : ''}
             </td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
-              <button onclick='openEditUserModal(${JSON.stringify(u.id)})' class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Edit</button>
-              <button onclick='toggleUserStatus(${JSON.stringify(u.id)})' class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">${u.is_active !== false ? 'Deactivate' : 'Activate'}</button>
+              <button onclick='openEditUserModal(${JSON.stringify(u.id)})' class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">Edit</button>
+              <button onclick='toggleUserStatus(${JSON.stringify(u.id)})' class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">${u.is_active !== false ? 'Deactivate' : 'Activate'}</button>
             </td>
           </tr>
         `;
