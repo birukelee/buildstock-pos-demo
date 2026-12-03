@@ -277,13 +277,8 @@
           <button data-nav="users" onclick="switchView('users')" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Users</button>
         </nav>
 
-        <!-- Right: DB Status, Active User, Theme, Logout -->
+        <!-- Right: Active User, Theme, Logout -->
         <div class="flex items-center gap-2 shrink-0">
-          <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 text-xs">
-            <span id="header-db-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span id="header-db-label" class="font-medium text-stone-600 dark:text-stone-300">Sandbox DB</span>
-          </div>
-
           <div class="hidden sm:flex flex-col items-end leading-tight px-1">
             <span id="header-user-name" class="text-xs font-semibold text-stone-800 dark:text-stone-100">Staff</span>
             <span id="header-user-role" class="text-[10px] font-medium uppercase tracking-wider text-amber-700 dark:text-amber-400">ROLE</span>
@@ -589,7 +584,7 @@
             <p id="sales-scope-subtitle" class="text-xs text-stone-500 dark:text-stone-400">Invoices, ERCA FS numbers, and payment status</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl px-2.5 py-1.5 text-xs">
+            <div id="sales-date-filter-wrap" class="flex items-center gap-1.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl px-2.5 py-1.5 text-xs">
               <label for="sales-date-from" class="text-[11px] font-medium text-stone-400">From</label>
               <input id="sales-date-from" type="date" onchange="renderSalesHistory()" class="bg-transparent text-xs font-mono focus:outline-none" />
               <span class="text-stone-300 dark:text-stone-700">|</span>
@@ -640,15 +635,15 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- VIEW 5: USER MANAGEMENT (ADMIN ONLY)                              -->
+      <!-- VIEW 5: USER MANAGEMENT (ADMIN & SHOP MANAGER)                    -->
       <!-- ================================================================= -->
       <section id="view-users" class="hidden space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold tracking-tight">User Management</h2>
-            <p class="text-xs text-stone-500 dark:text-stone-400">Manage Cashier, Shop Manager, and Admin accounts in the profiles table</p>
+            <p id="users-scope-subtitle" class="text-xs text-stone-500 dark:text-stone-400">Manage Cashier, Shop Manager, and Admin accounts in the profiles table</p>
           </div>
-          <button type="button" onclick="openUserModal()" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-700 text-white text-xs font-semibold transition">
+          <button id="btn-add-user" type="button" onclick="openUserModal()" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-700 text-white text-xs font-semibold transition">
             + Add New User
           </button>
         </div>
@@ -921,6 +916,41 @@
         <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-600 text-white text-xs font-semibold">Print Receipt</button>
         <button type="button" onclick="closeModal('modal-receipt')" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold">Close</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Confirm Sale Password Verification -->
+  <div id="modal-confirm-sale" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/50">
+    <div class="bg-white dark:bg-stone-900 w-full max-w-sm rounded-2xl border border-stone-200 dark:border-stone-800 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold">Authorize Sale</h3>
+          <p id="confirm-sale-staff-line" class="text-[11px] text-stone-500"></p>
+        </div>
+        <button type="button" onclick="closeModal('modal-confirm-sale')" class="p-1.5 rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800">✕</button>
+      </div>
+
+      <form onsubmit="submitSaleAuthorization(event)" class="space-y-3">
+        <p id="confirm-sale-summary" class="text-xs text-stone-600 dark:text-stone-300 bg-stone-50 dark:bg-stone-800/70 p-3 rounded-xl border border-stone-200/70 dark:border-stone-700/70"></p>
+
+        <div id="confirm-sale-error" class="hidden p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/70 text-xs text-rose-700 dark:text-rose-300"></div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1">Enter Your Password to Finalize *</label>
+          <div class="relative">
+            <input id="confirm-sale-password" type="password" required placeholder="Your account password" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40" />
+            <button type="button" onclick="togglePasswordVisibility('confirm-sale-password', this)" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 flex items-center text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition">
+              <svg data-eye="open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg data-eye="closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-stone-200 dark:border-stone-800">
+          <button type="button" onclick="closeModal('modal-confirm-sale')" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold">Cancel</button>
+          <button id="btn-authorize-sale-submit" type="submit" class="px-4 py-2 rounded-xl bg-stone-900 dark:bg-amber-600 text-white text-xs font-semibold">Verify & Complete</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1200,8 +1230,6 @@
       const bannerEl = document.getElementById('auth-db-banner');
       const bannerText = document.getElementById('auth-db-status-text');
       const bannerHost = document.getElementById('auth-db-host');
-      const headerDot = document.getElementById('header-db-dot');
-      const headerLabel = document.getElementById('header-db-label');
 
       let host = '';
       if (url) {
@@ -1231,12 +1259,6 @@
         }
         if (bannerHost) bannerHost.textContent = host;
         if (quickBox) quickBox.classList.add('hidden');
-        if (headerDot) {
-          headerDot.className = `w-2 h-2 rounded-full ${supabaseReachable ? 'bg-emerald-600' : 'bg-amber-500'}`;
-        }
-        if (headerLabel) {
-          headerLabel.textContent = supabaseReachable ? 'Supabase Live' : 'Supabase DB';
-        }
       } else {
         if (authPill) {
           authPill.textContent = 'Local Sandbox Mode';
@@ -1248,8 +1270,6 @@
         if (bannerText) bannerText.textContent = 'Local Sandbox Mode (Offline / Demo DB)';
         if (bannerHost) bannerHost.textContent = '';
         if (quickBox) quickBox.classList.remove('hidden');
-        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        if (headerLabel) headerLabel.textContent = 'Sandbox DB';
       }
     }
 
@@ -1348,12 +1368,14 @@
       const role = currentSessionUser?.role || 'cashier';
       const isAdmin = role === 'admin';
       const isManagerOrAdmin = role === 'admin' || role === 'shop_manager';
+      const isCashier = role === 'cashier';
 
-      // Nav tabs visibility
+      // Nav tabs visibility: Cashiers can access Counter POS + their Daily Sales History; Managers can access Users (Cashiers only)
       ['dashboard', 'inventory', 'sales', 'users'].forEach((nav) => {
         let allowed = true;
-        if (nav === 'users') allowed = isAdmin;
-        else if (nav === 'dashboard' || nav === 'inventory' || nav === 'sales') allowed = isManagerOrAdmin;
+        if (nav === 'users') allowed = isManagerOrAdmin;
+        else if (nav === 'sales') allowed = isManagerOrAdmin || isCashier;
+        else if (nav === 'dashboard' || nav === 'inventory') allowed = isManagerOrAdmin;
 
         document.querySelectorAll(`[data-nav="${nav}"]`).forEach((btn) => {
           btn.classList.toggle('hidden', !allowed);
@@ -1361,21 +1383,33 @@
       });
 
       // Action buttons restricted to Admin
-      ['btn-dash-stockin', 'btn-dash-add-mat', 'btn-inv-stockin', 'btn-inv-add'].forEach((id) => {
+      ['btn-dash-stockin', 'btn-dash-add-mat', 'btn-inv-stockin', 'btn-inv-add', 'btn-add-user'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !isAdmin);
       });
 
+      // Users subtitle scope
+      const usersSub = document.getElementById('users-scope-subtitle');
+      if (usersSub) {
+        usersSub.textContent = isAdmin
+          ? 'Manage Cashier, Shop Manager, and Admin accounts in the profiles table'
+          : 'View Cashier accounts and enable or disable their access';
+      }
+
       // Sales history scope
       const salesSub = document.getElementById('sales-scope-subtitle');
       const cashierFilter = document.getElementById('sales-cashier-filter');
+      const dateFilterWrap = document.getElementById('sales-date-filter-wrap');
       if (salesSub) {
         salesSub.textContent = isManagerOrAdmin
           ? 'Viewing sales across all Arbaminch branch cashiers'
-          : 'Viewing your cashier sales history';
+          : 'Viewing your daily sales history for today';
       }
       if (cashierFilter) {
         cashierFilter.classList.toggle('hidden', !isManagerOrAdmin);
+      }
+      if (dateFilterWrap) {
+        dateFilterWrap.classList.toggle('hidden', isCashier);
       }
 
       // Header & drawer user info
@@ -1389,7 +1423,7 @@
       }
 
       // Default landing view by role
-      if (role === 'cashier') {
+      if (isCashier) {
         switchView('pos');
       } else {
         switchView('dashboard');
@@ -1740,7 +1774,7 @@
             }));
           }
 
-          if (currentSessionUser?.role === 'admin') {
+          if (currentSessionUser?.role === 'admin' || currentSessionUser?.role === 'shop_manager') {
             const { data: profData } = await supabaseClient
               .from('profiles')
               .select('*')
@@ -1770,11 +1804,8 @@
     // =========================================================================
     function switchView(view) {
       const role = currentSessionUser?.role || 'cashier';
-      if (role === 'cashier' && view !== 'pos') {
+      if (role === 'cashier' && view !== 'pos' && view !== 'sales') {
         view = 'pos';
-      }
-      if (role === 'shop_manager' && view === 'users') {
-        view = 'dashboard';
       }
       currentView = view;
 
@@ -2134,6 +2165,108 @@
     }
 
     async function completeSale() {
+      if (cart.length === 0) {
+        showToast('Add at least one item to the cart first.');
+        return;
+      }
+
+      const role = currentSessionUser?.role || 'cashier';
+      if (role === 'cashier' || role === 'shop_manager') {
+        const receiptItems = cart.filter((i) => i.purchasedWithReceipt);
+        const nonReceiptItems = cart.filter((i) => !i.purchasedWithReceipt);
+        const subtotalExVat =
+          receiptItems.reduce((s, i) => s + i.quantity * i.unit_price, 0) +
+          nonReceiptItems.reduce((s, i) => s + i.quantity * i.unit_price, 0);
+        const vatAmount = receiptItems.reduce((s, i) => s + i.quantity * i.unit_price, 0) * VAT_RATE;
+        const totalAmount = subtotalExVat + vatAmount;
+
+        const errEl = document.getElementById('confirm-sale-error');
+        const passEl = document.getElementById('confirm-sale-password');
+        const staffEl = document.getElementById('confirm-sale-staff-line');
+        const sumEl = document.getElementById('confirm-sale-summary');
+        if (errEl) {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+        if (passEl) passEl.value = '';
+        if (staffEl) {
+          staffEl.textContent = `${currentSessionUser.full_name} (${getRoleLabel(role)} • ${currentSessionUser.staff_id})`;
+        }
+        if (sumEl) {
+          sumEl.textContent = `Confirm ${cart.length} item${cart.length === 1 ? '' : 's'} totaling ${formatETB(totalAmount)} (${paymentStatus.toUpperCase()}).`;
+        }
+        openModal('modal-confirm-sale');
+        setTimeout(() => passEl && passEl.focus(), 50);
+        return;
+      }
+
+      await executeCompleteSale();
+    }
+
+    async function submitSaleAuthorization(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('confirm-sale-error');
+      const passEl = document.getElementById('confirm-sale-password');
+      const btn = document.getElementById('btn-authorize-sale-submit');
+      const enteredPassword = passEl ? passEl.value : '';
+
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+
+      if (!enteredPassword) {
+        if (errEl) {
+          errEl.textContent = 'Please enter your password.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Verifying...';
+      }
+
+      try {
+        if (isSupabaseLive && secondaryAuthClient && currentSessionUser?.email) {
+          const { error } = await secondaryAuthClient.auth.signInWithPassword({
+            email: currentSessionUser.email,
+            password: enteredPassword,
+          });
+          if (error) {
+            if (errEl) {
+              errEl.textContent = 'Incorrect password. Sale was not finalized.';
+              errEl.classList.remove('hidden');
+            }
+            return;
+          }
+        } else {
+          if (currentSessionUser?.password !== enteredPassword) {
+            if (errEl) {
+              errEl.textContent = 'Incorrect password. Sale was not finalized.';
+              errEl.classList.remove('hidden');
+            }
+            return;
+          }
+        }
+
+        closeModal('modal-confirm-sale');
+        await executeCompleteSale();
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err?.message || 'Password verification failed.';
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Verify & Complete';
+        }
+      }
+    }
+
+    async function executeCompleteSale() {
       if (cart.length === 0) {
         showToast('Add at least one item to the cart first.');
         return;
@@ -2649,6 +2782,9 @@
       const dateFrom = document.getElementById('sales-date-from')?.value || '';
       const dateTo = document.getElementById('sales-date-to')?.value || '';
 
+      const now = new Date();
+      const todayLocal = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
       if (cashierFilterEl) {
         const currentVal = cashierFilterEl.value || 'all';
         const cashiers = [...new Set(state.sales.map((s) => s.cashier_name).filter(Boolean))];
@@ -2660,22 +2796,25 @@
       const selectedCashier = cashierFilterEl?.value || 'all';
 
       return state.sales.filter((s) => {
+        const soldDateObj = s.sold_at ? new Date(s.sold_at) : null;
+        const localDay =
+          soldDateObj && !isNaN(soldDateObj.getTime())
+            ? `${soldDateObj.getFullYear()}-${String(soldDateObj.getMonth() + 1).padStart(2, '0')}-${String(soldDateObj.getDate()).padStart(2, '0')}`
+            : '';
+
         if (role === 'cashier') {
           const sameId = currentSessionUser?.id && s.cashier_id === currentSessionUser.id;
           const sameName = s.cashier_name === currentSessionUser?.full_name;
           if (!sameId && !sameName) return false;
+          // Cashiers see their daily sales history for today
+          if (localDay !== todayLocal) return false;
         } else if (selectedCashier !== 'all' && s.cashier_name !== selectedCashier) {
           return false;
         }
         if (statusFilter !== 'all' && s.payment_status !== statusFilter) return false;
 
-        if (dateFrom || dateTo) {
-          const soldDateObj = s.sold_at ? new Date(s.sold_at) : null;
-          if (!soldDateObj || isNaN(soldDateObj.getTime())) return false;
-          const yyyy = soldDateObj.getFullYear();
-          const mm = String(soldDateObj.getMonth() + 1).padStart(2, '0');
-          const dd = String(soldDateObj.getDate()).padStart(2, '0');
-          const localDay = `${yyyy}-${mm}-${dd}`;
+        if (role !== 'cashier' && (dateFrom || dateTo)) {
+          if (!localDay) return false;
           if (dateFrom && localDay < dateFrom) return false;
           if (dateTo && localDay > dateTo) return false;
         }
@@ -2815,15 +2954,91 @@
     }
 
     // =========================================================================
-    // 9. USER MANAGEMENT (ADMIN)
+    // 9. USER MANAGEMENT (ADMIN & SHOP MANAGER)
     // =========================================================================
     function renderUsersTable() {
       const tbody = document.getElementById('users-table-body');
       if (!tbody) return;
-      if (currentSessionUser?.role !== 'admin') {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-stone-400">Admin access required.</td></tr>`;
+      const role = currentSessionUser?.role;
+      const isAdmin = role === 'admin';
+      const isManager = role === 'shop_manager';
+
+      if (!isAdmin && !isManager) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-stone-400">Admin or Shop Manager access required.</td></tr>`;
         return;
       }
+
+      const visibleUsers = isAdmin
+        ? state.users
+        : state.users.filter((u) => u.role === 'cashier');
+
+      if (visibleUsers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-stone-400">No cashier accounts found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = visibleUsers
+        .map((u) => {
+          const active = u.is_active !== false;
+          const actionButtons = isAdmin
+            ? `<button type="button" onclick="openUserModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 font-semibold">Edit</button>`
+            : `<button type="button" onclick="toggleCashierStatus('${u.id}')" class="px-2.5 py-1 rounded-lg font-semibold transition ${
+                active
+                  ? 'bg-rose-50 hover:bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200'
+                  : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200'
+              }">${active ? 'Disable' : 'Enable'}</button>`;
+
+          return `
+        <tr class="hover:bg-stone-50/70 dark:hover:bg-stone-800/40">
+          <td class="py-3 px-4">
+            <p class="font-semibold">${u.full_name}</p>
+            <p class="text-[11px] font-mono text-stone-400">${u.staff_id}</p>
+          </td>
+          <td class="py-3 px-4 font-mono text-stone-600 dark:text-stone-300">${u.email}</td>
+          <td class="py-3 px-4 font-semibold">${getRoleLabel(u.role)}</td>
+          <td class="py-3 px-4 text-xs">${u.must_change_password ? 'Pending First Login' : 'Completed'}</td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${
+              active
+                ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200'
+                : 'bg-rose-50 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200'
+            }">${active ? 'Active' : 'Disabled'}</span>
+          </td>
+          <td class="py-3 px-4 text-right">${actionButtons}</td>
+        </tr>`;
+        })
+        .join('');
+    }
+
+    async function toggleCashierStatus(userId) {
+      if (currentSessionUser?.role !== 'shop_manager' && currentSessionUser?.role !== 'admin') return;
+      const targetUser = state.users.find((u) => String(u.id) === String(userId));
+      if (!targetUser) return;
+      if (currentSessionUser?.role === 'shop_manager' && targetUser.role !== 'cashier') {
+        showToast('Shop Managers can only enable or disable Cashier accounts.');
+        return;
+      }
+
+      const nextActive = targetUser.is_active === false;
+
+      if (isSupabaseLive && supabaseClient) {
+        const { error } = await supabaseClient
+          .from('profiles')
+          .update({ is_active: nextActive })
+          .eq('id', targetUser.id);
+        if (error) {
+          showToast(error.message || 'Failed to update cashier status.');
+          return;
+        }
+        await refreshAllData();
+      } else {
+        targetUser.is_active = nextActive;
+        saveSandboxState();
+        await refreshAllData();
+      }
+
+      showToast(`${targetUser.full_name} has been ${nextActive ? 'enabled' : 'disabled'}.`);
+    }
 
       tbody.innerHTML = state.users
         .map(
