@@ -95,45 +95,9 @@
 
       <!-- VIEW 1: SIGN IN -->
       <form id="auth-view-login" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">Work Email *</label>
-          <input id="login-email" type="email" required placeholder="e.g., admin@shikokeb.et" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-medium text-stone-600 dark:text-stone-300">Password *</label>
-            <button type="button" onclick="setAuthView('forgot')" class="text-xs font-medium text-amber-700 dark:text-amber-400 hover:underline">Forgot Password?</button>
-          </div>
-          <div class="relative">
-            <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600" />
-            <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 px-3 flex items-center text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition">
-              <svg data-eye="open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-              <svg data-eye="closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
-            </button>
-          </div>
-          <p id="login-error-msg" class="hidden mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400"></p>
-        </div>
-
-        <button type="submit" id="btn-login-submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition">
-          Sign In to Arbaminch POS
-        </button>
-
-        <!-- Sandbox One-Click Demo Logins (Hidden automatically when Supabase Live DB is connected) -->
-        <div id="sandbox-quick-logins" class="hidden pt-3 border-t border-stone-100 dark:border-stone-800 space-y-2">
-          <p class="text-[11px] font-medium uppercase tracking-wider text-stone-400 text-center">Quick Demo Sign-In (Sandbox Mode)</p>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="quickDemoLogin('admin@shikokeb.et', 'Admin@123')" class="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-[11px] font-semibold transition">Admin</button>
-            <button type="button" onclick="quickDemoLogin('manager@shikokeb.et', 'Manager@123')" class="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-[11px] font-semibold transition">Shop Manager</button>
-            <button type="button" onclick="quickDemoLogin('dawit@shikokeb.et', 'Cashier@123')" class="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-[11px] font-semibold transition">Cashier</button>
-          </div>
-        </div>
-      </form>
-
-      <!-- VIEW 2: FIRST-TIME PASSWORD SETUP -->
-      <form id="auth-view-firsttime" onsubmit="handleFirstTimeSetupSubmit(event)" class="hidden p-6 space-y-4">
-        <div class="p-3 rounded-xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-xs text-stone-700 dark:text-stone-300">
-          Invited by Admin? Enter your work email and temporary password (or leave temporary password blank if you opened an email invite link) to create your permanent password.
+        <div id="auth-db-banner" class="p-2.5 rounded-xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-[11px] text-stone-600 dark:text-stone-300 flex items-center justify-between gap-2">
+          <span id="auth-db-status-text">Checking Supabase connection...</span>
+          <span id="auth-db-host" class="font-mono text-[10px] text-stone-400 truncate max-w-[140px]"></span>
         </div>
 
         <div>
@@ -1020,11 +984,26 @@
       const quickBox = document.getElementById('sandbox-quick-logins');
       const headerDot = document.getElementById('header-db-dot');
       const headerLabel = document.getElementById('header-db-label');
+      const bannerEl = document.getElementById('auth-db-banner');
+      const bannerText = document.getElementById('auth-db-status-text');
+      const bannerHost = document.getElementById('auth-db-host');
+      const cfg = getStoredSupabaseConfig();
 
-      if (isSupabaseLive) {
+      if (isSupabaseLive && supabaseClient) {
         if (authPill) {
           authPill.textContent = 'Supabase Live DB';
-          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-200/80 text-stone-800 dark:bg-stone-800 dark:text-stone-200 border border-stone-300/60 dark:border-stone-700';
+          authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-900/60';
+        }
+        if (bannerEl) {
+          bannerEl.className = 'p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 text-[11px] text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-2';
+        }
+        if (bannerText) bannerText.textContent = 'Connected to Supabase Live DB';
+        if (bannerHost) {
+          try {
+            bannerHost.textContent = new URL(cfg.url).hostname;
+          } catch (e) {
+            bannerHost.textContent = cfg.url || '';
+          }
         }
         if (quickBox) quickBox.classList.add('hidden');
         if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-emerald-600';
@@ -1034,6 +1013,11 @@
           authPill.textContent = 'Local Sandbox Mode';
           authPill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-200/70 dark:border-amber-900/60';
         }
+        if (bannerEl) {
+          bannerEl.className = 'p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 text-[11px] text-amber-900 dark:text-amber-200 flex items-center justify-between gap-2';
+        }
+        if (bannerText) bannerText.textContent = 'Local Sandbox Mode (Supabase not active)';
+        if (bannerHost) bannerHost.textContent = '';
         if (quickBox) quickBox.classList.remove('hidden');
         if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-amber-500';
         if (headerLabel) headerLabel.textContent = 'Sandbox DB';
@@ -2442,403 +2426,20 @@
             <td class="py-3.5 px-4 text-right font-mono font-bold whitespace-nowrap">${formatQty(m.current_stock)} <span class="text-xs font-normal text-stone-400">${m.unit}</span></td>
             <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge}</td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
-              <button onclick="openEditMaterialModal(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">Edit</button>
-              <button onclick="openAuditTrail(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">History</button>
-              <button onclick="openAdjustModal(${m.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">Adjust</button>
+              ${s.has_fiscal_receipt ? `<button type="button" data-sale-id="${s.id}" onclick="openReceiptById(Number(this.dataset.saleId))" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">ERCA Receipt</button>` : ''}
+              ${balance > 0 ? `<button type="button" onclick="settleSaleBalance(${s.id})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">Settle</button>` : ''}
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    function openAddMaterialModal() {
-      document.getElementById('form-add-material').reset();
-      document.getElementById('edit-mat-id').value = '';
-      document.getElementById('modal-material-title').textContent = 'Add New Construction Material';
-      document.getElementById('btn-save-material').textContent = 'Save Material';
-      document.getElementById('new-mat-receipt-eligible').value = 'true';
-      document.getElementById('new-mat-stock-row').classList.remove('hidden');
-      document.getElementById('new-mat-stock').required = true;
-      openModal('modal-add-material');
-    }
-
-    function openEditMaterialModal(materialId) {
-      const mat = state.materials.find(m => m.id === materialId);
-      if (!mat) return;
-      document.getElementById('edit-mat-id').value = mat.id;
-      document.getElementById('modal-material-title').textContent = `Edit Material — ${mat.sku}`;
-      document.getElementById('btn-save-material').textContent = 'Update Material';
-      document.getElementById('new-mat-sku').value = mat.sku;
-      document.getElementById('new-mat-category').value = mat.category;
-      document.getElementById('new-mat-name').value = mat.name;
-      document.getElementById('new-mat-spec').value = mat.spec || '';
-      document.getElementById('new-mat-receipt-eligible').value = mat.purchasedWithReceipt ? 'true' : 'false';
-      document.getElementById('new-mat-unit').value = mat.unit;
-      document.getElementById('new-mat-cost').value = mat.cost_price;
-      document.getElementById('new-mat-price').value = mat.selling_price;
-      document.getElementById('new-mat-reorder').value = mat.reorder_level;
-      document.getElementById('new-mat-stock-row').classList.add('hidden');
-      document.getElementById('new-mat-stock').required = false;
-      openModal('modal-add-material');
-    }
-
-    async function handleSaveMaterial(e) {
-      e.preventDefault();
-      const editId = document.getElementById('edit-mat-id').value;
-      const sku = document.getElementById('new-mat-sku').value.trim().toUpperCase();
-      const purchasedWithReceipt = document.getElementById('new-mat-receipt-eligible').value === 'true';
-      const costPrice = parseFloat(document.getElementById('new-mat-cost').value) || 0;
-      const sellingPrice = parseFloat(document.getElementById('new-mat-price').value) || 0;
-      const reorderLevel = parseFloat(document.getElementById('new-mat-reorder').value) || 0;
-
-      if (editId) {
-        const mat = state.materials.find(m => m.id === Number(editId));
-        if (!mat) return;
-        mat.sku = sku;
-        mat.category = document.getElementById('new-mat-category').value;
-        mat.name = document.getElementById('new-mat-name').value.trim();
-        mat.spec = document.getElementById('new-mat-spec').value.trim();
-        mat.purchasedWithReceipt = purchasedWithReceipt;
-        mat.unit = document.getElementById('new-mat-unit').value;
-        mat.cost_price = costPrice;
-        mat.selling_price = sellingPrice;
-        mat.reorder_level = reorderLevel;
-
-        if (isSupabaseLive && supabaseClient) {
-          await supabaseClient.from('materials').update({
-            sku: mat.sku,
-            category: mat.category,
-            name: mat.name,
-            spec: mat.spec,
-            purchased_with_receipt: mat.purchasedWithReceipt,
-            unit: mat.unit,
-            cost_price: mat.cost_price,
-            selling_price: mat.selling_price,
-            reorder_level: mat.reorder_level
-          }).eq('id', mat.id);
-          await loadSupabaseWorkspaceData();
-        } else {
-          saveState();
-        }
-        closeModal('modal-add-material');
-        renderAll();
-        showToast(`Updated ${mat.name} (${mat.sku}).`);
-        return;
-      }
-
-      if (state.materials.some(m => m.sku === sku)) {
-        showToast(`SKU ${sku} already exists.`, 'error');
-        return;
-      }
-
-      const initStock = parseFloat(document.getElementById('new-mat-stock').value) || 0;
-      const newMat = {
-        id: Date.now(),
-        sku,
-        name: document.getElementById('new-mat-name').value.trim(),
-        spec: document.getElementById('new-mat-spec').value.trim(),
-        category: document.getElementById('new-mat-category').value,
-        unit: document.getElementById('new-mat-unit').value,
-        cost_price: costPrice,
-        selling_price: sellingPrice,
-        reorder_level: reorderLevel,
-        current_stock: initStock,
-        purchasedWithReceipt
-      };
-
-      if (isSupabaseLive && supabaseClient) {
-        const { data: inserted } = await supabaseClient.from('materials').insert({
-          sku: newMat.sku,
-          name: newMat.name,
-          spec: newMat.spec,
-          category: newMat.category,
-          unit: newMat.unit,
-          cost_price: newMat.cost_price,
-          selling_price: newMat.selling_price,
-          reorder_level: newMat.reorder_level,
-          current_stock: newMat.current_stock,
-          purchased_with_receipt: newMat.purchasedWithReceipt
-        }).select().single();
-
-        if (inserted && initStock > 0) {
-          await supabaseClient.from('stock_movements').insert({
-            material_id: inserted.id,
-            movement_type: 'stock_in',
-            quantity_delta: initStock,
-            reference_code: 'OPENING',
-            reason: `Initial opening stock (${purchasedWithReceipt ? 'With Receipt' : 'No Receipt'})`
-          });
-        }
-        await loadSupabaseWorkspaceData();
+    function openReceiptById(saleId) {
+      const found = state.sales.find(item => Number(item.id) === Number(saleId));
+      if (found) {
+        openReceiptModal(found);
       } else {
-        state.materials.push(newMat);
-        if (initStock > 0) {
-          state.movements.push({
-            id: Date.now() + 1,
-            material_id: newMat.id,
-            movement_type: 'stock_in',
-            quantity_delta: initStock,
-            reference_code: 'OPENING',
-            reason: `Initial opening stock (${purchasedWithReceipt ? 'With Receipt' : 'No Receipt'})`,
-            created_at: new Date().toISOString()
-          });
-        }
-        saveState();
-      }
-
-      closeModal('modal-add-material');
-      renderAll();
-      showToast(`Added ${newMat.name} (${newMat.sku}) to catalog.`);
-    }
-
-    function openAdjustModal(materialId) {
-      const mat = state.materials.find(m => m.id === materialId);
-      if (!mat) return;
-      document.getElementById('adj-material-id').value = mat.id;
-      document.getElementById('adj-material-name').textContent = `${mat.name} (${mat.sku})`;
-      document.getElementById('adj-current-stock').textContent = `Current Balance: ${formatQty(mat.current_stock)} ${mat.unit}`;
-      document.getElementById('adj-qty').value = '';
-      openModal('modal-adjust-stock');
-    }
-
-    async function handleStockAdjustment(e) {
-      e.preventDefault();
-      const id = Number(document.getElementById('adj-material-id').value);
-      const dir = Number(document.getElementById('adj-direction').value);
-      const qty = parseFloat(document.getElementById('adj-qty').value);
-      const reason = document.getElementById('adj-reason').value;
-      const mat = state.materials.find(m => m.id === id);
-
-      if (!mat || isNaN(qty) || qty <= 0) return;
-      const delta = Number((dir * qty).toFixed(3));
-      if (mat.current_stock + delta < 0) {
-        showToast('Adjustment cannot result in negative stock.', 'error');
-        return;
-      }
-
-      mat.current_stock = Number((mat.current_stock + delta).toFixed(3));
-      const refCode = `ADJ-${String(state.movements.length + 1).padStart(3, '0')}`;
-
-      if (isSupabaseLive && supabaseClient) {
-        await supabaseClient.from('materials').update({ current_stock: mat.current_stock }).eq('id', mat.id);
-        await supabaseClient.from('stock_movements').insert({
-          material_id: mat.id,
-          movement_type: 'adjustment',
-          quantity_delta: delta,
-          reference_code: refCode,
-          reason
-        });
-        await loadSupabaseWorkspaceData();
-      } else {
-        state.movements.push({
-          id: Date.now(),
-          material_id: mat.id,
-          movement_type: 'adjustment',
-          quantity_delta: delta,
-          reference_code: refCode,
-          reason,
-          created_at: new Date().toISOString()
-        });
-        saveState();
-      }
-
-      closeModal('modal-adjust-stock');
-      renderAll();
-      showToast(`Stock adjusted (${delta > 0 ? '+' : ''}${formatQty(delta)} ${mat.unit}) for ${mat.name}.`);
-    }
-
-    function openAuditTrail(materialId) {
-      const mat = state.materials.find(m => m.id === materialId);
-      if (!mat) return;
-      document.getElementById('audit-title').textContent = `${mat.name} (${mat.sku})`;
-      document.getElementById('audit-subtitle').textContent = `Current Balance: ${formatQty(mat.current_stock)} ${mat.unit}`;
-
-      const itemMovs = state.movements.filter(mv => mv.material_id === materialId);
-      const listEl = document.getElementById('audit-list');
-      if (itemMovs.length === 0) {
-        listEl.innerHTML = `<p class="py-6 text-center text-sm text-slate-400">No recorded movements for this item.</p>`;
-      } else {
-        listEl.innerHTML = itemMovs.map(mv => `
-          <div class="py-3 flex items-center justify-between gap-3">
-            <div>
-              <p class="text-xs font-bold uppercase tracking-wide">${mv.movement_type.replace('_', ' ')} <span class="font-mono font-normal text-slate-400">(${mv.reference_code || '—'})</span></p>
-              <p class="text-xs text-slate-500 mt-0.5">${mv.reason || '—'}</p>
-              <p class="text-[11px] text-slate-400">${formatDateTime(mv.created_at)}</p>
-            </div>
-            <span class="font-mono text-sm font-extrabold ${mv.quantity_delta > 0 ? 'text-emerald-600' : 'text-rose-600'}">
-              ${mv.quantity_delta > 0 ? '+' : ''}${formatQty(mv.quantity_delta)} ${mat.unit}
-            </span>
-          </div>
-        `).join('');
-      }
-      openModal('modal-audit-trail');
-    }
-
-    // =========================================================================
-    // 7. SUPPLIER STOCK IN & SALES LEDGER
-    // =========================================================================
-    function prefillRestock(materialId) {
-      const mat = state.materials.find(m => m.id === materialId);
-      if (!mat) return;
-      const suggestedQty = Math.max(10, (mat.reorder_level * 2) - mat.current_stock);
-      stockInRows = [{ material_id: mat.id, quantity: suggestedQty, unit_cost: mat.cost_price }];
-      switchTab('stockin');
-      renderStockInRows();
-    }
-
-    function addStockInRow() {
-      const firstMat = state.materials[0];
-      if (!firstMat) return;
-      stockInRows.push({ material_id: firstMat.id, quantity: 10, unit_cost: firstMat.cost_price });
-      renderStockInRows();
-    }
-
-    function removeStockInRow(index) {
-      stockInRows.splice(index, 1);
-      if (stockInRows.length === 0) addStockInRow();
-      else renderStockInRows();
-    }
-
-    function updateStockInRow(index, field, value) {
-      const row = stockInRows[index];
-      if (!row) return;
-      if (field === 'material_id') {
-        row.material_id = Number(value);
-        const mat = state.materials.find(m => m.id === row.material_id);
-        if (mat) row.unit_cost = mat.cost_price;
-      } else if (field === 'quantity') {
-        row.quantity = Math.max(0, parseFloat(value) || 0);
-      } else if (field === 'unit_cost') {
-        row.unit_cost = Math.max(0, parseFloat(value) || 0);
-      }
-      renderStockInRows();
-    }
-
-    function renderStockInRows() {
-      const container = document.getElementById('stockin-rows-container');
-      let totalCost = 0;
-
-      container.innerHTML = stockInRows.map((row, idx) => {
-        const mat = state.materials.find(m => m.id === row.material_id) || state.materials[0];
-        const rowTotal = row.quantity * row.unit_cost;
-        totalCost += rowTotal;
-
-        return `
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div class="sm:col-span-5">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Material</label>
-              <select onchange="updateStockInRow(${idx}, 'material_id', this.value)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                ${state.materials.map(m => `<option value="${m.id}" ${m.id === row.material_id ? 'selected' : ''}>${m.sku} — ${m.name} (${formatQty(m.current_stock)} ${m.unit})</option>`).join('')}
-              </select>
-            </div>
-            <div class="sm:col-span-3">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Qty Added (${mat ? mat.unit : ''})</label>
-              <input type="number" step="0.001" min="0.001" value="${row.quantity}" onchange="updateStockInRow(${idx}, 'quantity', this.value)"
-                class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold" />
-            </div>
-            <div class="sm:col-span-3">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Unit Cost (ETB)</label>
-              <input type="number" step="0.01" min="0" value="${row.unit_cost}" onchange="updateStockInRow(${idx}, 'unit_cost', this.value)"
-                class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
-            </div>
-            <div class="sm:col-span-1 flex justify-end">
-              <button type="button" onclick="removeStockInRow(${idx})" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">✕</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('stockin-total-cost').textContent = formatETB(totalCost);
-    }
-
-    function resetStockInForm() {
-      document.getElementById('stockin-ref').value = '';
-      document.getElementById('stockin-supplier').value = '';
-      stockInRows = [];
-      addStockInRow();
-    }
-
-    async function submitStockIn() {
-      const ref = document.getElementById('stockin-ref').value.trim() || `INV-${Date.now().toString().slice(-5)}`;
-      const supplier = document.getElementById('stockin-supplier').value.trim();
-      const validRows = stockInRows.filter(r => r.quantity > 0);
-      if (validRows.length === 0) {
-        showToast('Enter a valid quantity greater than 0.', 'error');
-        return;
-      }
-
-      const nowIso = new Date().toISOString();
-      for (let i = 0; i < validRows.length; i++) {
-        const row = validRows[i];
-        const mat = state.materials.find(m => m.id === row.material_id);
-        if (!mat) continue;
-        mat.current_stock = Number((mat.current_stock + row.quantity).toFixed(3));
-        if (row.unit_cost > 0) mat.cost_price = row.unit_cost;
-
-        if (isSupabaseLive && supabaseClient) {
-          await supabaseClient.from('materials').update({
-            current_stock: mat.current_stock,
-            cost_price: mat.cost_price
-          }).eq('id', mat.id);
-          await supabaseClient.from('stock_movements').insert({
-            material_id: mat.id,
-            movement_type: 'stock_in',
-            quantity_delta: row.quantity,
-            reference_code: ref,
-            reason: supplier ? `Restock from ${supplier}` : 'Supplier restock'
-          });
-        } else {
-          state.movements.push({
-            id: Date.now() + i,
-            material_id: mat.id,
-            movement_type: 'stock_in',
-            quantity_delta: row.quantity,
-            reference_code: ref,
-            reason: supplier ? `Restock from ${supplier}` : 'Supplier restock',
-            created_at: nowIso
-          });
-        }
-      }
-
-      if (isSupabaseLive && supabaseClient) {
-        await loadSupabaseWorkspaceData();
-      } else {
-        saveState();
-      }
-      resetStockInForm();
-      renderAll();
-      showToast(`Recorded stock-in for ${validRows.length} item(s) under ${ref}.`);
-      switchTab('dashboard');
-    }
-
-    function setSalesFilter(filter) {
-      salesFilter = filter;
-      renderSalesLedger();
-    }
-
-    function setSalesCashierFilter(cashierStaffId) {
-      salesCashierFilter = cashierStaffId;
-      renderSalesLedger();
-    }
-
-    function populateSalesCashierFilter() {
-      const sel = document.getElementById('sales-cashier-filter');
-      if (!sel) return;
-      const cashierMap = new Map();
-      state.users.forEach(u => cashierMap.set(u.staff_id, `${u.full_name} (${u.staff_id})`));
-      state.sales.forEach(s => {
-        if (s.cashier_staff_id && !cashierMap.has(s.cashier_staff_id)) {
-          cashierMap.set(s.cashier_staff_id, `${s.cashier_name} (${s.cashier_staff_id})`);
-        }
-      });
-
-      sel.innerHTML = `<option value="all">All Cashiers</option>` +
-        Array.from(cashierMap.entries()).map(([id, label]) => `<option value="${id}">${label}</option>`).join('');
-      if (salesCashierFilter !== 'all' && cashierMap.has(salesCashierFilter)) {
-        sel.value = salesCashierFilter;
-      } else {
-        salesCashierFilter = 'all';
-        sel.value = 'all';
+        showToast('Receipt record not found.', 'error');
       }
     }
 
@@ -3166,6 +2767,8 @@
     window.handleRecoveryUpdateSubmit = handleRecoveryUpdateSubmit;
     window.logoutUser = logoutUser;
     window.togglePasswordVisibility = togglePasswordVisibility;
+    window.toggleTheme = toggleTheme;
+    window.openReceiptById = openReceiptById;
 
     // =========================================================================
     // 9. BOOTSTRAP ON LOAD
